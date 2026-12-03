@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="game-version" content="20261203-128521a">
+<meta name="game-version" content="20261203-4de7724">
 <meta name="description" content="훈련하고, 오르고, 더 높은 그레이드로. 클라이밍 성장 웹 게임 클라이머 키우기.">
 <meta property="og:title" content="클라이머 키우기">
 <meta property="og:description" content="훈련하고, 오르고, 더 높은 그레이드로. V0부터 V9까지 내 클라이머를 키워 보세요.">
@@ -227,42 +227,44 @@ const ROUTES=[
   ["V6","슬로퍼 지옥","#2b2b2b"],["V7","포켓 미로","#d6409f"],["V8","천장 루프","#12a594"],["V9","전설의 프로젝트","#f5f5f5"]];
 const GYMS=[
   {k:"corner",n:"모퉁이 클라임",d:"동네 암장 · 초보 환영",min:0,max:4,mult:1,fame:0,fee:0,w:[1,1,1],cost:1,wall:"#1d6b86",wall2:"#175a71",note:"균형형"},
-  {k:"over",n:"오버행 하우스",d:"기울어진 벽 · 근력 중시",min:2,max:6,mult:1.6,fame:3,fee:150,w:[1.35,0.7,1],cost:1.1,wall:"#7a2836",wall2:"#5e1d2a",note:"근력이 더 중요해요"},
-  {k:"slab",n:"슬랩 스튜디오",d:"밋밋한 벽 · 기술 중시",min:2,max:6,mult:1.6,fame:3,fee:150,w:[0.7,1.4,1.2],cost:0.9,wall:"#c9c3b8",wall2:"#b5aea2",note:"기술과 멘탈이 더 중요해요"},
-  {k:"crag",n:"바람골 자연암벽",d:"야외 바위 · 최고 보상",min:4,max:9,mult:2.5,fame:12,fee:500,w:[1,1,1.6],cost:1.2,wall:"#b8673f",wall2:"#9a5232",out:1,note:"체력 소모가 크고 멘탈이 중요해요"}];
+  {k:"over",n:"오버행 하우스",d:"기울어진 벽 · 근력 중시",min:2,max:6,mult:1.6,fame:3,fee:180000,w:[1.35,0.7,1],cost:1.1,wall:"#7a2836",wall2:"#5e1d2a",note:"근력이 더 중요해요"},
+  {k:"slab",n:"슬랩 스튜디오",d:"밋밋한 벽 · 기술 중시",min:2,max:6,mult:1.6,fame:3,fee:180000,w:[0.7,1.4,1.2],cost:0.9,wall:"#c9c3b8",wall2:"#b5aea2",note:"기술과 멘탈이 더 중요해요"},
+  {k:"crag",n:"바람골 자연암벽",d:"야외 바위 · 최고 보상",min:4,max:9,mult:2.5,fame:12,fee:350000,w:[1,1,1.6],cost:1.2,wall:"#b8673f",wall2:"#9a5232",out:1,note:"체력 소모가 크고 멘탈이 중요해요"}];
 const gym=()=>GYMS.find(g=>g.k===S.gym)||GYMS[0];
 const ck=g=>S.gym+":"+g;
 const SHOES=[
   {k:"s0",n:"대여 암벽화",d:"헐렁하고 미끄러워요",p:0,pow:0,c:"#5b6873"},
-  {k:"s1",n:"입문용 벨크로",d:"편하게 신는 첫 암벽화",p:80,pow:1.5,c:"#3a7bd5"},
-  {k:"s2",n:"올라운드 레이스업",d:"어떤 벽에도 무난",p:300,pow:3.5,c:"#2fb35a"},
-  {k:"s3",n:"다운턴 퍼포먼스",d:"작은 홀드를 꽉 밟아요",p:900,pow:6,c:"#ff8c1a"},
-  {k:"s4",n:"프로 시그니처",d:"선수용 한정판",p:2500,pow:10,c:"#e5484d"}];
+  {k:"s1",n:"입문용 벨크로",d:"편하게 신는 첫 암벽화",p:110000,pow:1.5,c:"#3a7bd5"},
+  {k:"s2",n:"올라운드 레이스업",d:"어떤 벽에도 무난",p:169000,pow:3.5,c:"#2fb35a"},
+  {k:"s3",n:"다운턴 퍼포먼스",d:"작은 홀드를 꽉 밟아요",p:239000,pow:6,c:"#ff8c1a"},
+  {k:"s4",n:"프로 시그니처",d:"선수용 한정판",p:299000,pow:10,c:"#e5484d"}];
 const WEAR=[
   {k:"w0",n:"기본 티셔츠",d:"동네에서 입던 옷",p:0,pow:0,st:0,c:"#ff5a36",pa:"#2c3e57"},
-  {k:"w1",n:"면 클라이밍 팬츠",d:"다리 찢기가 편해요",p:60,pow:0,st:8,c:"#f2c40f",pa:"#6b4f2a"},
-  {k:"w2",n:"스트레치 퍼포먼스 웨어",d:"땀이 잘 마르는 기능성",p:250,pow:1,st:18,c:"#12a594",pa:"#1f2d3d"},
-  {k:"w3",n:"경량 테크니컬 웨어",d:"가볍고 몸에 딱 맞아요",p:800,pow:2,st:30,c:"#8e4ec6",pa:"#2a2340"},
-  {k:"w4",n:"팀 스폰서 키트",d:"프로팀 공식 유니폼",p:2200,pow:3,st:45,c:"#14202a",pa:"#ffd23f"}];
+  {k:"w1",n:"면 클라이밍 팬츠",d:"다리 찢기가 편해요",p:79000,pow:0,st:8,c:"#f2c40f",pa:"#6b4f2a"},
+  {k:"w2",n:"스트레치 퍼포먼스 웨어",d:"땀이 잘 마르는 기능성",p:139000,pow:1,st:18,c:"#12a594",pa:"#1f2d3d"},
+  {k:"w3",n:"경량 테크니컬 웨어",d:"가볍고 몸에 딱 맞아요",p:229000,pow:2,st:30,c:"#8e4ec6",pa:"#2a2340"},
+  {k:"w4",n:"팀 스폰서 키트",d:"프로팀 공식 유니폼",p:390000,pow:3,st:45,c:"#14202a",pa:"#ffd23f"}];
 const SNACKS=[
-  {k:"drink",n:"에너지 드링크",d:"바로 에너지 +40",p:30,c:"#0090ff"},
-  {k:"gel",n:"에너지젤",d:"다음 등반 체력 +30",p:25,c:"#ff8c1a"}];
+  {k:"drink",n:"에너지 드링크",d:"바로 에너지 +40",p:2500,c:"#0090ff"},
+  {k:"gel",n:"에너지젤",d:"다음 등반 체력 +30",p:3000,c:"#ff8c1a"}];
+const won=n=>Math.round(n).toLocaleString("ko-KR")+"원";
 const shoe=()=>SHOES.find(x=>x.k===S.eq.shoes)||SHOES[0];
 const wear=()=>WEAR.find(x=>x.k===S.eq.wear)||WEAR[0];
 const GEAR=[
-  {k:"chalk",n:"초크 & 브러시",d:"홀드 미끄럼 감소, 등반력 +1",b:30},
-  {k:"board",n:"홈 행보드",d:"훈련 효율 +30%",b:60},
-  {k:"coach",n:"전담 코치",d:"자동 훈련 (초당 경험치)",b:120}];
+  {k:"chalk",n:"초크 & 브러시",d:"홀드 미끄럼 감소, 등반력 +1",b:25000},
+  {k:"board",n:"홈 행보드",d:"훈련 효율 +30%",b:149000},
+  {k:"coach",n:"전담 코치",d:"자동 훈련 (초당 경험치)",b:300000}];
 
-const fresh=()=>({inv:{drink:0,gel:0},gel:0,own:{s0:1,w0:1},eq:{shoes:"s0",wear:"w0"},gym:"corner",member:{corner:1},day:1,en:100,money:0,fame:0,sel:0,
+const fresh=()=>({v:2,inv:{drink:0,gel:0},gel:0,own:{s0:1,w0:1},eq:{shoes:"s0",wear:"w0"},gym:"corner",member:{corner:1},day:1,en:100,money:0,fame:0,sel:0,
   st:{str:{l:1,x:0},end:{l:1,x:0},tech:{l:1,x:0},mind:{l:1,x:0}},
   gear:{shoes:0,chalk:0,board:0,coach:0},clear:{},tries:{},log:["체육관에 처음 왔어요. 행보드부터 시작해 볼까요?"]});
 let S;
 function load(d){
   let saved=null;
   try{saved=JSON.parse(localStorage.getItem("climber-v1")||"null")}catch(e){}
-  S=Object.assign(fresh(),(d&&d.st)?d:saved||{});
+  const src=(d&&d.st)?d:saved||{};S=Object.assign(fresh(),src);if(src.st&&!src.v)S.v=0;
   for(const k of Object.keys(S.clear))if(!k.includes(":")){S.clear["corner:"+k]=S.clear[k];delete S.clear[k]}
+  if(!S.v){S.money=Math.round(S.money*1000);S.v=2}
   if(S.gear.shoes){for(let i=1;i<=Math.min(4,S.gear.shoes);i++)S.own["s"+i]=1;S.eq.shoes="s"+Math.min(4,S.gear.shoes);delete S.gear.shoes}
   const G=gym();if(S.sel<G.min||S.sel>G.max)S.sel=G.min;
 }
@@ -283,9 +285,9 @@ function chance(g){
   return p;
 }
 const crux=r=>Math.floor(r.moves*0.6);
-const reward=g=>Math.round(15*Math.pow(g+1,1.6)*gym().mult);
+const reward=g=>Math.round(15*Math.pow(g+1,1.6)*gym().mult)*1000;
 const unlocked=g=>g===gym().min||S.clear[ck(g-1)];
-const gearCost=k=>{const G=GEAR.find(x=>x.k===k);return Math.round(G.b*Math.pow(1.7,S.gear[k]))};
+const gearCost=k=>{const G=GEAR.find(x=>x.k===k);return Math.round(G.b*Math.pow(1.7,S.gear[k])/1000)*1000};
 
 function addXp(k,x){
   const s=S.st[k];s.x+=x;let up=false;
@@ -387,10 +389,10 @@ function render(){
     +`<button class="tb rest" id="rest" ${busy?"disabled":""}><b>하루 쉬기</b><span>에너지 회복 · 다음 날로</span></button>`;
   const GG=gym();
   $("gyms").innerHTML=GYMS.map(G=>{const m=S.member[G.k],can=S.fame>=G.fame&&S.money>=G.fee;
-    return `<button class="gym ${G.k===S.gym?"sel":""}" data-gym="${G.k}" ${busy||(!m&&!can)?"disabled":""}><span class="sw" style="background:${G.wall}"></span><span><b>${G.n}</b><span>${G.d}</span><span>V${G.min}–V${G.max} · 보상 ×${G.mult}</span>${m?"":`<span><em>${S.fame>=G.fame?`회원권 ${G.fee}원`:`명성 ${G.fame} 필요`}</em>${S.fame>=G.fame?"":` · 회원권 ${G.fee}원`}</span>`}</span></button>`}).join("");
+    return `<button class="gym ${G.k===S.gym?"sel":""}" data-gym="${G.k}" ${busy||(!m&&!can)?"disabled":""}><span class="sw" style="background:${G.wall}"></span><span><b>${G.n}</b><span>${G.d}</span><span>V${G.min}–V${G.max} · 보상 ×${G.mult}</span>${m?"":`<span><em>${S.fame>=G.fame?`회원권 ${won(G.fee)}`:`명성 ${G.fame} 필요`}</em>${S.fame>=G.fame?"":` · 회원권 ${won(G.fee)}`}</span>`}</span></button>`}).join("");
   $("gymNote").textContent=GG.note;
   $("routes").innerHTML=ROUTES.map((R,g)=>{if(g<GG.min||g>GG.max)return "";const ok=unlocked(g),c=chance(g),cl=S.clear[ck(g)];
-    return `<button class="rt ${g===S.sel?"sel":""}" data-r="${g}" ${ok&&!busy?"":"disabled"}><span class="gr" style="background:${R[2]};${g===9?"color:#14202a;text-shadow:none;":""}">${R[0]}</span><span>${R[1]}<small>${ok?(cl?`완등 ${cl}회 · 보상 ${Math.round(reward(g)/2)}`:`첫 완등 보상 ${reward(g)*3} · 명성 +${g+1}`):`이 암장 ${ROUTES[g-1][0]} 완등 시 열림`}</small></span><span class="pct">${ok?(c===0?"체력 부족":Math.round(c*100)+"%"):""}</span></button>`}).join("");
+    return `<button class="rt ${g===S.sel?"sel":""}" data-r="${g}" ${ok&&!busy?"":"disabled"}><span class="gr" style="background:${R[2]};${g===9?"color:#14202a;text-shadow:none;":""}">${R[0]}</span><span>${R[1]}<small>${ok?(cl?`완등 ${cl}회 · 보상 ${won(reward(g)/2)}`:`첫 완등 보상 ${won(reward(g)*3)} · 명성 +${g+1}`):`이 암장 ${ROUTES[g-1][0]} 완등 시 열림`}</small></span><span class="pct">${ok?(c===0?"체력 부족":Math.round(c*100)+"%"):""}</span></button>`}).join("");
   $("go").disabled=busy||S.en<15;
   $("go").textContent=busy?"등반 중…":S.en<15?"에너지가 부족해요 · 하루 쉬기":"도전하기 · 에너지 15";
   const row=(it,slot,extra)=>{const own=S.own[it.k],on=S.eq[slot]===it.k;
@@ -398,7 +400,7 @@ function render(){
   $("shoes").innerHTML="<h3>암벽화</h3>"+SHOES.map(it=>row(it,"shoes",i=>i.pow?`등반력 +${i.pow}`:"보너스 없음")).join("");
   $("wear").innerHTML="<h3>의류</h3>"+WEAR.map(it=>row(it,"wear",i=>i.st?`체력 +${i.st}${i.pow?`, 등반력 +${i.pow}`:""}`:"보너스 없음")).join("");
   $("snacks").innerHTML="<h3>간식</h3>"+SNACKS.map(it=>{const n=S.inv[it.k]||0;
-    return `<div class="snack" style="grid-template-columns:auto minmax(0,1fr) auto">${snackIcon(it)}<span>${it.n}<small>${it.d} · <span style="white-space:nowrap">${it.p}원</span> · <span style="white-space:nowrap">가방에 ${n}개</span></small></span><button data-snack="buy:${it.k}" ${busy||S.money<it.p?"disabled":""}>구매</button></div>`}).join("");
+    return `<div class="snack" style="grid-template-columns:auto minmax(0,1fr) auto">${snackIcon(it)}<span>${it.n}<small>${it.d} · <span style="white-space:nowrap">${won(it.p)}</span> · <span style="white-space:nowrap">가방에 ${n}개</span></small></span><button data-snack="buy:${it.k}" ${busy||S.money<it.p?"disabled":""}>구매</button></div>`}).join("");
   $("bag").innerHTML=(S.gel?`<div><span class="buff" style="margin:0">젤 효과 대기 중 · 다음 등반 체력 +${S.gel}</span></div>`:"")+SNACKS.map(it=>{const n=S.inv[it.k]||0;
     const no=it.k==="drink"?S.en>=100:S.gel>0;
     return `<div class="snack" style="grid-template-columns:auto minmax(0,1fr) auto">${snackIcon(it)}<span>${it.n} <b>×${n}</b><small>${it.d}${!n?" · 상점에서 살 수 있어요":no&&it.k==="drink"?" · 에너지가 가득해요":no?" · 이미 효과 중":""}</small></span><button class="eat" data-snack="eat:${it.k}" ${busy||!n||no?"disabled":""}>먹기</button></div>`}).join("");
@@ -422,7 +424,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.t){const t=TRAIN[+b.dataset.t];S.en-=t.e;addXp(t.k,6*(1+0.3*S.gear.board));render()}
   else if(b.id==="rest"){S.day++;S.en=100;if(S.gear.coach){STATS.forEach(t=>addXp(t.k,4*S.gear.coach))}log(`Day ${S.day}. 푹 쉬고 에너지가 가득 찼어요.`);render()}
   else if(b.dataset.gym){const G=GYMS.find(x=>x.k===b.dataset.gym);
-    if(!S.member[G.k]){if(S.fame<G.fame||S.money<G.fee)return;S.money-=G.fee;S.member[G.k]=1;log(`${G.n} 회원권 등록! (${G.fee}원)`);toast(`${G.n} 오픈`)}
+    if(!S.member[G.k]){if(S.fame<G.fame||S.money<G.fee)return;S.money-=G.fee;S.member[G.k]=1;log(`${G.n} 회원권 등록! (${won(G.fee)})`);toast(`${G.n} 오픈`)}
     S.gym=G.k;S.sel=G.min;for(let g=G.min;g<=G.max;g++)if(unlocked(g))S.sel=g;drawWall();render()}
   else if(b.dataset.buy){const [slot,k]=b.dataset.buy.split(":");const it=(slot==="shoes"?SHOES:WEAR).find(x=>x.k===k);
     if(!S.own[k]){if(S.money<it.p)return;S.money-=it.p;S.own[k]=1;log(`${it.n} 구입! (${it.p.toLocaleString("ko-KR")}원)`);toast(`${it.n} 장착`)}
@@ -468,8 +470,8 @@ function climb(){
       const first=!S.clear[ck(g)];const m=first?reward(g)*3:Math.round(reward(g)/2);
       S.money+=m;S.clear[ck(g)]=(S.clear[ck(g)]||0)+1;if(first)S.fame+=g+1;
       STATS.forEach(t=>addXp(t.k,2+g));
-      log(`${gym().n} ${r.code} ${r.name} ${first?"첫 완등":"재완등"}! 재산 +${m}원${first?`, 명성 +${g+1}`:""}`);
-      toast(first?`${r.code} 첫 완등! +${m}원`:`완등 +${m}원`);
+      log(`${gym().n} ${r.code} ${r.name} ${first?"첫 완등":"재완등"}! 재산 +${won(m)}${first?`, 명성 +${g+1}`:""}`);
+      toast(first?`${r.code} 첫 완등! +${won(m)}`:`완등 +${won(m)}`);
       if(first&&g<gym().max)log(`${ROUTES[g+1][0]} ${ROUTES[g+1][1]} 루트가 열렸어요.`);
     }
     setTimeout(()=>{busy=false;$("stam").hidden=true;if(!win)drawWall();render();if(!win)$("wState").textContent="대기 중"},win?1200:900);
