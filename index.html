@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="game-version" content="20261203-128521a">
+<meta name="description" content="훈련하고, 오르고, 더 높은 그레이드로. 클라이밍 성장 웹 게임 클라이머 키우기.">
+<meta property="og:title" content="클라이머 키우기">
+<meta property="og:description" content="훈련하고, 오르고, 더 높은 그레이드로. V0부터 V9까지 내 클라이머를 키워 보세요.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1d6b86">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d6b86'/%3E%3Cpath d='M5 26 13 11l5 8 4-5 6 12z' fill='%23fff'/%3E%3Ccircle cx='23' cy='8' r='3' fill='%23ff5a36'/%3E%3C/svg%3E">
+<style>body{margin:0;-webkit-text-size-adjust:100%}</style>
+<script src="analytics.js"></script>
+</head>
+<body>
+<title>클라이머 키우기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (game): bright, playful, but tidy HUD
+   IDEA an indoor bouldering gym wall with coloured routes; the climber you raise climbs it
+   PICTURE the wall itself, large, with the selected route's holds and the climber moving hold to hold
+   COLOUR white ground, ink, deep teal wall, vermilion action colour, route tape colours
+   TYPE Black Han Sans display + Noto Sans KR
+   LAYOUT laptop: wall sticky left, stats/training/routes/gear right. phone: HUD, wall, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1317);--ink:light-dark(#14202a,#e8eef2);--mut:light-dark(#5b6873,#9aa8b3);--line:light-dark(#e3e8ec,#24313a);--card:light-dark(#f4f7f9,#151e24);--wall:#1d6b86;--wall2:#175a71;--act:#ff5a36;--act2:light-dark(#fff0ec,#3a1a12);--ok:#2fb35a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+h1{font:400 clamp(32px,5vw,46px)/1.05 "Black Han Sans",sans-serif;letter-spacing:-.01em;margin:0}
+h1 small{display:block;font:500 14px/1.4 "Noto Sans KR",sans-serif;color:var(--mut);letter-spacing:0;margin-top:6px}
+.hud{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.chip b{font-size:17px;font-variant-numeric:tabular-nums;margin-left:4px}
+.ebar{display:inline-block;width:80px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-left:6px;overflow:hidden}
+.ebar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.game{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.wallbox{border-radius:18px;overflow:hidden;background:var(--wall);transition:background .3s;position:relative;height:min(74vh,640px);min-height:380px}
+@media(max-width:600px){.wallbox{height:56vh;min-height:360px}}
+@media(min-width:860px){.game{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.wallbox{position:sticky;top:12px;align-self:start}}
+.wallbox svg{position:absolute;inset:0;width:100%;height:100%}
+.overlay{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.tag{background:rgba(10,20,26,.72);color:#fff;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700}
+.stam{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(10,20,26,.72);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px}
+.stam .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}
+.stam .bar i{display:block;height:100%;background:#ffd23f;transition:width .25s}
+.climber{transition:transform .34s cubic-bezier(.3,.7,.3,1)}
+.climber.fall{transition:transform .55s cubic-bezier(.55,0,1,.45)}
+.side{display:grid;gap:16px;align-content:start}
+.pane{display:grid;gap:16px}
+.pane[hidden],.stam[hidden]{display:none}
+:root{--navbg:light-dark(#ffffff,#151e24)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:12px;z-index:5}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;border-radius:10px;padding:10px 6px;font-weight:700;font-size:15px;color:var(--mut);min-height:44px}
+.tabs button svg{width:20px;height:20px}
+.tabs button[aria-current=page]{background:var(--navbg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs button:hover{color:var(--ink)}
+@media(max-width:859px){
+.tabs{position:fixed;top:auto;left:0;right:0;bottom:0;border-radius:0;border-width:1px 0 0;background:var(--navbg);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:8}
+.tabs button{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px}
+.tabs button[aria-current=page]{box-shadow:none;color:var(--act);background:none}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.wallbox{height:46vh;min-height:320px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font:400 22px/1.1 "Black Han Sans",sans-serif;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.stat .row{display:flex;justify-content:space-between;font-size:15px}
+.stat .row b{font-variant-numeric:tabular-nums}
+.xp{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.xp i{display:block;height:100%;transition:width .3s}
+.power{margin-top:12px;font-size:14px;color:var(--mut)}
+.power b{color:var(--ink);font-size:18px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.tb{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;min-height:56px;transition:transform .08s,border-color .15s}
+.tb:hover:not(:disabled){border-color:var(--act)}
+.tb:active:not(:disabled){transform:scale(.97)}
+.tb:disabled{opacity:.45;cursor:not-allowed}
+.tb b{display:block;font-size:15px}
+.tb span{font-size:13px;color:var(--mut)}
+.rest{grid-column:1/-1;background:var(--act2);border-color:transparent;text-align:center}
+.routes{display:grid;gap:6px}
+.rt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.rt.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.rt:disabled{opacity:.4;cursor:not-allowed}
+.gr{width:42px;height:32px;border-radius:8px;display:grid;place-items:center;font:400 16px "Black Han Sans",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.rt small{display:block;color:var(--mut);font-size:13px}
+.rt .pct{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.go{width:100%;margin-top:10px;background:var(--act);color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:900;min-height:52px}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.gyms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.gyms{grid-template-columns:minmax(0,1fr)}}
+.gym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;min-height:56px}
+.gym.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.gym:disabled{opacity:.45;cursor:not-allowed}
+.gym .sw{width:34px;height:42px;border-radius:8px;position:relative;overflow:hidden}
+.gym .sw::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.3) 1.3px,transparent 1.6px) 0 0/8px 8px}
+.gym b{display:block;font-size:15px}
+.gym span{font-size:13px;color:var(--mut);display:block}
+.gym em{font-style:normal;font-weight:700;color:var(--act)}
+.items{display:grid;gap:6px;margin-bottom:14px}
+.items h3{font-size:15px;margin:0 0 2px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.it.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.it:disabled{opacity:.45;cursor:not-allowed}
+.it svg{width:40px;height:32px}
+.it small{display:block;color:var(--mut);font-size:13px}
+.it .pr{font-size:14px;font-weight:700;white-space:nowrap}
+.it .pr.buy{color:var(--act)}
+.snack{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.snack svg{width:40px;height:36px}
+.snack small{display:block;color:var(--mut);font-size:13px}
+.snack button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700;min-height:40px;white-space:nowrap}
+.snack button.eat{background:var(--act);color:#fff;border-color:transparent}
+.snack button:disabled{opacity:.4;cursor:not-allowed}
+.buff{display:inline-block;background:#ffd23f;color:#14202a;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;margin-left:6px}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.log{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
+.log li{margin:2px 0}
+.log li:first-child{color:var(--ink);font-weight:500}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
+.foot button{background:none;border:0;color:var(--mut);text-decoration:underline;padding:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;transition:transform .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){.climber,.climber.fall,.toast{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>클라이머 키우기<small>훈련하고, 오르고, 더 높은 그레이드로.</small></h1>
+  <div class="hud">
+    <span class="chip">Day<b id="hDay">1</b></span>
+    <span class="chip">재산<b id="hMoney">0</b></span>
+    <span class="chip">명성<b id="hFame">0</b></span>
+    <span class="chip">에너지<b id="hEn">100</b><span class="ebar"><i id="hEnBar"></i></span></span>
+  </div>
+</header>
+
+<div class="game">
+  <section class="wallbox" id="wallbox">
+    <svg id="wall" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet" aria-label="볼더링 벽"></svg>
+    <div class="overlay"><span class="tag" id="wTitle">V0 워밍업 슬랩</span><span class="tag" id="wState">대기 중</span></div>
+    <div class="stam" id="stam" hidden>체력 <b id="stTxt"></b><div class="bar"><i id="stBar"></i></div></div>
+  </section>
+
+  <div class="side">
+    <nav class="tabs" id="tabs" aria-label="게임 메뉴"><button data-tab="train"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10h3v4H3zM18 10h3v4h-3zM6 8h3v8H6zM15 8h3v8h-3zM9 11h6v2H9z"/></svg><span>훈련</span></button><button data-tab="climb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20 9 9l4 6 3-4 5 9z"/><circle cx="17" cy="5" r="2"/></svg><span>등반</span></button><button data-tab="shop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>상점</span></button><button data-tab="log"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 10h8M8 14h8M8 18h5" stroke="var(--navbg)" stroke-width="1.6"/></svg><span>기록</span></button></nav>
+    <div class="pane" data-pane="train">
+    <div class="card">
+      <h2>내 클라이머</h2>
+      <div class="stats" id="stats"></div>
+      <div class="power">등반력 <b id="power">0</b> · 루트 난이도를 넘어서면 성공률이 올라가요</div>
+    </div>
+
+    <div class="card">
+      <h2>훈련</h2>
+      <div class="btns" id="train"></div>
+    </div>
+
+    <div class="card">
+      <h2>가방</h2>
+      <div class="items" id="bag" style="margin:0"></div>
+    </div>
+    </div>
+    <div class="pane" data-pane="climb">
+
+
+    <div class="card">
+      <h2>루트 <small id="gymNote" style="font:500 14px 'Noto Sans KR',sans-serif;color:var(--mut)"></small></h2>
+      <div class="routes" id="routes"></div>
+      <button class="go" id="go">도전하기 · 에너지 15</button>
+    </div>
+
+    <div class="card">
+      <h2>암장</h2>
+      <div class="gyms" id="gyms"></div>
+    </div>
+    </div>
+    <div class="pane" data-pane="shop">
+
+    <div class="card">
+      <h2>장비 상점</h2>
+      <div class="items" id="shoes"></div>
+      <div class="items" id="wear"></div>
+      <div class="items" id="snacks"></div>
+    </div>
+
+    <div class="card">
+      <h2>훈련 도구 &amp; 코치</h2>
+      <div class="shop" id="shop"></div>
+    </div>
+    </div>
+    <div class="pane" data-pane="log">
+
+    <div class="card">
+      <h2>기록</h2>
+      <ol class="log" id="log"></ol>
+      <div class="foot"><span>진행 상황은 이 브라우저에 자동 저장돼요</span><button id="reset">처음부터 다시</button></div>
+    </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const STATS=[
+  {k:"str",n:"근력",c:"#ff5a36",d:"홀드를 잡고 당기는 힘"},
+  {k:"end",n:"지구력",c:"#2fb35a",d:"벽 위에서 버티는 체력"},
+  {k:"tech",n:"기술",c:"#0090ff",d:"발 쓰기, 무게중심"},
+  {k:"mind",n:"멘탈",c:"#8e4ec6",d:"크럭스에서 버티기"}];
+const TRAIN=[
+  {k:"str",n:"행보드 매달리기",e:20},
+  {k:"end",n:"서킷 트래버스",e:20},
+  {k:"tech",n:"발 정확도 드릴",e:20},
+  {k:"mind",n:"호흡 · 명상",e:10}];
+const ROUTES=[
+  ["V0","워밍업 슬랩","#3fb950"],["V1","초크 계단","#f2c40f"],["V2","작은 크림프","#ff8c1a"],
+  ["V3","오버행 입문","#e5484d"],["V4","핀치 트래버스","#8e4ec6"],["V5","다이노 한 방","#0090ff"],
+  ["V6","슬로퍼 지옥","#2b2b2b"],["V7","포켓 미로","#d6409f"],["V8","천장 루프","#12a594"],["V9","전설의 프로젝트","#f5f5f5"]];
+const GYMS=[
+  {k:"corner",n:"모퉁이 클라임",d:"동네 암장 · 초보 환영",min:0,max:4,mult:1,fame:0,fee:0,w:[1,1,1],cost:1,wall:"#1d6b86",wall2:"#175a71",note:"균형형"},
+  {k:"over",n:"오버행 하우스",d:"기울어진 벽 · 근력 중시",min:2,max:6,mult:1.6,fame:3,fee:150,w:[1.35,0.7,1],cost:1.1,wall:"#7a2836",wall2:"#5e1d2a",note:"근력이 더 중요해요"},
+  {k:"slab",n:"슬랩 스튜디오",d:"밋밋한 벽 · 기술 중시",min:2,max:6,mult:1.6,fame:3,fee:150,w:[0.7,1.4,1.2],cost:0.9,wall:"#c9c3b8",wall2:"#b5aea2",note:"기술과 멘탈이 더 중요해요"},
+  {k:"crag",n:"바람골 자연암벽",d:"야외 바위 · 최고 보상",min:4,max:9,mult:2.5,fame:12,fee:500,w:[1,1,1.6],cost:1.2,wall:"#b8673f",wall2:"#9a5232",out:1,note:"체력 소모가 크고 멘탈이 중요해요"}];
+const gym=()=>GYMS.find(g=>g.k===S.gym)||GYMS[0];
+const ck=g=>S.gym+":"+g;
+const SHOES=[
+  {k:"s0",n:"대여 암벽화",d:"헐렁하고 미끄러워요",p:0,pow:0,c:"#5b6873"},
+  {k:"s1",n:"입문용 벨크로",d:"편하게 신는 첫 암벽화",p:80,pow:1.5,c:"#3a7bd5"},
+  {k:"s2",n:"올라운드 레이스업",d:"어떤 벽에도 무난",p:300,pow:3.5,c:"#2fb35a"},
+  {k:"s3",n:"다운턴 퍼포먼스",d:"작은 홀드를 꽉 밟아요",p:900,pow:6,c:"#ff8c1a"},
+  {k:"s4",n:"프로 시그니처",d:"선수용 한정판",p:2500,pow:10,c:"#e5484d"}];
+const WEAR=[
+  {k:"w0",n:"기본 티셔츠",d:"동네에서 입던 옷",p:0,pow:0,st:0,c:"#ff5a36",pa:"#2c3e57"},
+  {k:"w1",n:"면 클라이밍 팬츠",d:"다리 찢기가 편해요",p:60,pow:0,st:8,c:"#f2c40f",pa:"#6b4f2a"},
+  {k:"w2",n:"스트레치 퍼포먼스 웨어",d:"땀이 잘 마르는 기능성",p:250,pow:1,st:18,c:"#12a594",pa:"#1f2d3d"},
+  {k:"w3",n:"경량 테크니컬 웨어",d:"가볍고 몸에 딱 맞아요",p:800,pow:2,st:30,c:"#8e4ec6",pa:"#2a2340"},
+  {k:"w4",n:"팀 스폰서 키트",d:"프로팀 공식 유니폼",p:2200,pow:3,st:45,c:"#14202a",pa:"#ffd23f"}];
+const SNACKS=[
+  {k:"drink",n:"에너지 드링크",d:"바로 에너지 +40",p:30,c:"#0090ff"},
+  {k:"gel",n:"에너지젤",d:"다음 등반 체력 +30",p:25,c:"#ff8c1a"}];
+const shoe=()=>SHOES.find(x=>x.k===S.eq.shoes)||SHOES[0];
+const wear=()=>WEAR.find(x=>x.k===S.eq.wear)||WEAR[0];
+const GEAR=[
+  {k:"chalk",n:"초크 & 브러시",d:"홀드 미끄럼 감소, 등반력 +1",b:30},
+  {k:"board",n:"홈 행보드",d:"훈련 효율 +30%",b:60},
+  {k:"coach",n:"전담 코치",d:"자동 훈련 (초당 경험치)",b:120}];
+
+const fresh=()=>({inv:{drink:0,gel:0},gel:0,own:{s0:1,w0:1},eq:{shoes:"s0",wear:"w0"},gym:"corner",member:{corner:1},day:1,en:100,money:0,fame:0,sel:0,
+  st:{str:{l:1,x:0},end:{l:1,x:0},tech:{l:1,x:0},mind:{l:1,x:0}},
+  gear:{shoes:0,chalk:0,board:0,coach:0},clear:{},tries:{},log:["체육관에 처음 왔어요. 행보드부터 시작해 볼까요?"]});
+let S;
+function load(d){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem("climber-v1")||"null")}catch(e){}
+  S=Object.assign(fresh(),(d&&d.st)?d:saved||{});
+  for(const k of Object.keys(S.clear))if(!k.includes(":")){S.clear["corner:"+k]=S.clear[k];delete S.clear[k]}
+  if(S.gear.shoes){for(let i=1;i<=Math.min(4,S.gear.shoes);i++)S.own["s"+i]=1;S.eq.shoes="s"+Math.min(4,S.gear.shoes);delete S.gear.shoes}
+  const G=gym();if(S.sel<G.min||S.sel>G.max)S.sel=G.min;
+}
+function save(){try{localStorage.setItem("climber-v1",JSON.stringify(S))}catch(e){}}
+const need=l=>Math.floor(10*Math.pow(1.32,l-1));
+const lv=k=>S.st[k].l;
+const power=()=>{const w=gym().w;return lv("str")*1.1*w[0]+lv("tech")*0.9*w[1]+lv("mind")*0.3*w[2]+shoe().pow+wear().pow+S.gear.chalk};
+const route=g=>({g,code:ROUTES[g][0],name:ROUTES[g][1],col:ROUTES[g][2],moves:6+g,diff:g*4-3,cost:(4+g*1.2)*gym().cost});
+const moveCost=r=>Math.max(1.5,r.cost-lv("tech")*0.2);
+const stamina=()=>30+lv("end")*7+wear().st+(S.gel||0);
+const pMove=(d)=>1/(1+Math.exp(-(power()-d)/2.5));
+const rescue=()=>Math.min(.5,lv("mind")*.03);
+function chance(g){
+  const r=route(g);
+  if(moveCost(r)*r.moves>stamina())return 0;
+  let p=1;
+  for(let i=0;i<r.moves;i++){const q=pMove(r.diff+(i===crux(r)?3:0));p*=q+(1-q)*rescue()}
+  return p;
+}
+const crux=r=>Math.floor(r.moves*0.6);
+const reward=g=>Math.round(15*Math.pow(g+1,1.6)*gym().mult);
+const unlocked=g=>g===gym().min||S.clear[ck(g-1)];
+const gearCost=k=>{const G=GEAR.find(x=>x.k===k);return Math.round(G.b*Math.pow(1.7,S.gear[k]))};
+
+function addXp(k,x){
+  const s=S.st[k];s.x+=x;let up=false;
+  while(s.x>=need(s.l)){s.x-=need(s.l);s.l++;up=true}
+  if(up)toast(`${STATS.find(t=>t.k===k).n} Lv.${s.l} 달성!`);
+}
+function log(t){S.log.unshift(t);S.log=S.log.slice(0,6)}
+let tt;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1800)}
+
+/* ---------- wall drawing ---------- */
+let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const svg=$("wall");
+function holdPath(x,y,r,col,op){
+  const rx=r*(0.8+rnd()*0.6),ry=r*(0.6+rnd()*0.4),a=Math.round(rnd()*180);
+  return `<g opacity="${op}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a})"><ellipse rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${col}" stroke="${op===1?"#fff":"rgba(0,0,0,.35)"}" stroke-width="${op===1?2.5:1.5}"/><ellipse cx="${(-rx*.3).toFixed(1)}" cy="${(-ry*.3).toFixed(1)}" rx="${(rx*.45).toFixed(1)}" ry="${(ry*.35).toFixed(1)}" fill="#fff" opacity=".28"/><circle r="2" fill="rgba(0,0,0,.45)"/></g>`;
+}
+let HOLDS=[];
+function routeHolds(g){
+  seed=97+g*131;const r=route(g),n=r.moves+1,pts=[];
+  for(let i=0;i<n;i++){
+    const y=520-i*(440/(n-1));
+    const side=i%2?1:-1;
+    const x=200+side*(40+rnd()*90)*(i===0||i===n-1?0.3:1);
+    pts.push([x,y]);
+  }
+  return pts;
+}
+function drawWall(){
+  const r=route(S.sel);HOLDS=routeHolds(S.sel);
+  const G=gym();$("wallbox").style.background=G.out?`linear-gradient(#9fd3ea 0 10%,${G.wall} 10%)`:G.wall;
+  let bg=`<defs><pattern id="tn" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="12.5" cy="12.5" r="1.6" fill="rgba(0,0,0,.28)"/></pattern>
+  <linearGradient id="ov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3647" stop-opacity=".55"/><stop offset=".45" stop-color="#0b3647" stop-opacity="0"/></linearGradient></defs>
+  <rect width="400" height="600" fill="${G.wall}"/>
+  ${G.k==="slab"?"":`<polygon points="0,0 400,0 400,${G.k==="over"?330:250} 0,${G.k==="over"?260:180}" fill="${G.wall2}"/>`}
+  ${G.out?"":`<rect width="400" height="600" fill="url(#tn)"/>`}
+  ${G.k==="corner"||G.k==="over"?`<rect width="400" height="600" fill="url(#ov)"/>`:""}`;
+  if(G.out){
+    bg+=`<rect width="400" height="70" fill="#9fd3ea"/><path d="M0 70 Q60 40 120 62 T240 50 T400 66 V600 H0Z" fill="${G.wall}"/>`;
+    seed=41;for(let i=0;i<9;i++){const y=110+i*52+rnd()*20;bg+=`<path d="M0 ${y} Q100 ${y-14+rnd()*28} 200 ${y} T400 ${y+rnd()*20-10}" stroke="rgba(60,20,5,.22)" stroke-width="${2+rnd()*3}" fill="none"/>`}
+    bg+=`<path d="M250 70 L236 180 L258 260 L240 380 L262 520" stroke="rgba(40,12,0,.45)" stroke-width="4" fill="none" stroke-linejoin="round"/>`;
+  }else{
+    for(let i=1;i<4;i++)bg+=`<line x1="${i*100}" y1="0" x2="${i*100}" y2="560" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/>`;
+    if(G.k!=="slab")bg+=`<line x1="0" y1="${G.k==="over"?260:180}" x2="400" y2="${G.k==="over"?330:250}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`;
+  }
+  seed=G.k.length*13+7;
+  if(!G.out)for(let i=0;i<46;i++){const g=Math.floor(rnd()*10);if(g===S.sel){rnd();rnd();rnd();rnd();continue}bg+=holdPath(20+rnd()*360,30+rnd()*510,6+rnd()*7,ROUTES[g][2],.32)}
+  seed=300+S.sel;
+  HOLDS.forEach(([x,y],i)=>{bg+=holdPath(x,y,i===crux(r)+1?8:11,r.col,1)});
+  const [sx,sy]=HOLDS[0],[tx,ty]=HOLDS[HOLDS.length-1];
+  bg+=`<g transform="translate(${sx} ${sy+22})"><rect x="-16" y="-6" width="32" height="12" rx="3" fill="#fff"/><text text-anchor="middle" y="4" font-size="10" font-weight="900" fill="#14202a" font-family="Noto Sans KR">START</text></g>`;
+  bg+=`<g transform="translate(${tx} ${ty-22})"><rect x="-16" y="-6" width="32" height="12" rx="3" fill="#ffd23f"/><text text-anchor="middle" y="4" font-size="10" font-weight="900" fill="#14202a" font-family="Noto Sans KR">TOP</text></g>`;
+  bg+=G.out?`<path d="M0 575 Q100 560 200 572 T400 568 V600 H0Z" fill="#6b8f3a"/><rect x="120" y="562" width="160" height="22" rx="6" fill="#2a4d7a"/>`:`<rect x="20" y="560" width="360" height="40" rx="8" fill="#2a2f36"/><rect x="20" y="560" width="360" height="8" rx="4" fill="#3d444d"/>
+  <line x1="140" y1="562" x2="140" y2="600" stroke="#1d2127" stroke-width="2"/><line x1="260" y1="562" x2="260" y2="600" stroke="#1d2127" stroke-width="2"/>`;
+  bg+=climberSvg();
+  svg.innerHTML=bg;
+  placeClimber(-1);
+  $("wTitle").textContent=`${G.n} · ${r.code} ${r.name}`;
+}
+function climberSvg(){
+  const W=wear(),H=shoe();
+  return `<g id="cl" class="climber"><g transform="scale(1.05)">
+  <ellipse cx="0" cy="100" rx="16" ry="3" fill="rgba(0,0,0,.25)" id="clShadow" opacity="0"/>
+  <path d="M-5 0 L-11 24 M5 0 L11 24" stroke="#f2b591" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M-12 22 Q0 18 12 22 L10 58 L-10 58 Z" fill="${W.c}"/>${W.k==="w4"?`<path d="M-11 34 H11" stroke="#ffd23f" stroke-width="3"/>`:""}
+  <circle cx="0" cy="20" r="9" fill="#3a2a22"/>
+  <path d="M-9 17 Q0 8 9 17" stroke="#1d6b86" stroke-width="3" fill="none"/>
+  <rect x="7" y="48" width="8" height="10" rx="3" fill="#ffd23f"/>
+  <path d="M-6 57 L-16 76 L-12 94 M6 57 L16 72 L20 90" stroke="${W.pa}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M-16 94 h8 M16 90 h9" stroke="${H.c}" stroke-width="6" stroke-linecap="round"/>
+  </g></g>`;
+}
+function placeClimber(i,fall){
+  const cl=$("cl");if(!cl)return;
+  cl.classList.toggle("fall",!!fall);
+  let x,y;
+  if(fall){x=cl._x||200;y=478}
+  else if(i<0){x=HOLDS[0][0];y=470}
+  else{x=HOLDS[i][0];y=HOLDS[i][1]}
+  cl._x=x;
+  cl.style.transform=`translate(${x}px,${y}px)`;
+}
+
+/* ---------- UI ---------- */
+function snackIcon(it){
+  if(it.k==="drink")return `<svg viewBox="0 0 40 36"><rect x="12" y="4" width="16" height="30" rx="4" fill="${it.c}"/><rect x="14" y="2" width="12" height="4" rx="2" fill="#9aa8b3"/><path d="M22 11 L17 20 H21 L18 28 L25 17 H21 L23 11Z" fill="#ffd23f"/></svg>`;
+  return `<svg viewBox="0 0 40 36"><path d="M10 6 H30 L28 30 Q20 34 12 30Z" fill="${it.c}"/><rect x="16" y="1" width="8" height="6" rx="2" fill="#14202a"/><rect x="13" y="14" width="14" height="8" rx="2" fill="#fff" opacity=".85"/><text x="20" y="20.5" font-size="6" font-weight="900" text-anchor="middle" fill="#14202a">GEL</text></svg>`;
+}
+function icon(slot,it){
+  if(slot==="shoes")return `<svg viewBox="0 0 40 32"><path d="M4 22 Q4 12 12 11 L20 9 Q24 16 34 18 Q38 19 37 24 L36 26 H5Z" fill="${it.c}"/><path d="M4 24 H37 V27 Q20 29 4 27Z" fill="#2a2f36"/><path d="M13 13 l4 4 M17 11 l4 4" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>`;
+  return `<svg viewBox="0 0 40 32"><path d="M12 3 L6 6 L2 13 L7 15 L9 12 V29 H31 V12 L33 15 L38 13 L34 6 L28 3 Q20 8 12 3Z" fill="${it.c}" stroke="rgba(0,0,0,.25)"/>${it.k==="w4"?`<path d="M9 17 H31" stroke="${it.pa}" stroke-width="3"/>`:""}</svg>`;
+}
+function render(){
+  $("hDay").textContent=S.day;$("hMoney").textContent=S.money.toLocaleString("ko-KR");$("hFame").textContent=S.fame;
+  $("hEn").textContent=Math.floor(S.en);$("hEnBar").style.width=S.en+"%";
+  $("stats").innerHTML=STATS.map(t=>{const s=S.st[t.k];return `<div class="stat"><div class="row"><span>${t.n}</span><b>Lv.${s.l}</b></div><div class="xp"><i style="width:${(s.x/need(s.l)*100).toFixed(1)}%;background:${t.c}"></i></div></div>`}).join("");
+  $("power").textContent=power().toFixed(1);
+  const mult=1+0.3*S.gear.board;
+  $("train").innerHTML=TRAIN.map((t,i)=>`<button class="tb" data-t="${i}" ${S.en<t.e||busy?"disabled":""}><b>${t.n}</b><span>${STATS.find(s=>s.k===t.k).n} +${Math.round(6*mult)} · 에너지 ${t.e}</span></button>`).join("")
+    +`<button class="tb rest" id="rest" ${busy?"disabled":""}><b>하루 쉬기</b><span>에너지 회복 · 다음 날로</span></button>`;
+  const GG=gym();
+  $("gyms").innerHTML=GYMS.map(G=>{const m=S.member[G.k],can=S.fame>=G.fame&&S.money>=G.fee;
+    return `<button class="gym ${G.k===S.gym?"sel":""}" data-gym="${G.k}" ${busy||(!m&&!can)?"disabled":""}><span class="sw" style="background:${G.wall}"></span><span><b>${G.n}</b><span>${G.d}</span><span>V${G.min}–V${G.max} · 보상 ×${G.mult}</span>${m?"":`<span><em>${S.fame>=G.fame?`회원권 ${G.fee}원`:`명성 ${G.fame} 필요`}</em>${S.fame>=G.fame?"":` · 회원권 ${G.fee}원`}</span>`}</span></button>`}).join("");
+  $("gymNote").textContent=GG.note;
+  $("routes").innerHTML=ROUTES.map((R,g)=>{if(g<GG.min||g>GG.max)return "";const ok=unlocked(g),c=chance(g),cl=S.clear[ck(g)];
+    return `<button class="rt ${g===S.sel?"sel":""}" data-r="${g}" ${ok&&!busy?"":"disabled"}><span class="gr" style="background:${R[2]};${g===9?"color:#14202a;text-shadow:none;":""}">${R[0]}</span><span>${R[1]}<small>${ok?(cl?`완등 ${cl}회 · 보상 ${Math.round(reward(g)/2)}`:`첫 완등 보상 ${reward(g)*3} · 명성 +${g+1}`):`이 암장 ${ROUTES[g-1][0]} 완등 시 열림`}</small></span><span class="pct">${ok?(c===0?"체력 부족":Math.round(c*100)+"%"):""}</span></button>`}).join("");
+  $("go").disabled=busy||S.en<15;
+  $("go").textContent=busy?"등반 중…":S.en<15?"에너지가 부족해요 · 하루 쉬기":"도전하기 · 에너지 15";
+  const row=(it,slot,extra)=>{const own=S.own[it.k],on=S.eq[slot]===it.k;
+    return `<button class="it ${on?"on":""}" data-buy="${slot}:${it.k}" ${busy||(!own&&S.money<it.p)?"disabled":""}>${icon(slot,it)}<span>${it.n}<small>${it.d} · ${extra(it)}</small></span><span class="pr ${own?"":"buy"}">${on?"장착 중":own?"장착":it.p.toLocaleString("ko-KR")+"원"}</span></button>`};
+  $("shoes").innerHTML="<h3>암벽화</h3>"+SHOES.map(it=>row(it,"shoes",i=>i.pow?`등반력 +${i.pow}`:"보너스 없음")).join("");
+  $("wear").innerHTML="<h3>의류</h3>"+WEAR.map(it=>row(it,"wear",i=>i.st?`체력 +${i.st}${i.pow?`, 등반력 +${i.pow}`:""}`:"보너스 없음")).join("");
+  $("snacks").innerHTML="<h3>간식</h3>"+SNACKS.map(it=>{const n=S.inv[it.k]||0;
+    return `<div class="snack" style="grid-template-columns:auto minmax(0,1fr) auto">${snackIcon(it)}<span>${it.n}<small>${it.d} · <span style="white-space:nowrap">${it.p}원</span> · <span style="white-space:nowrap">가방에 ${n}개</span></small></span><button data-snack="buy:${it.k}" ${busy||S.money<it.p?"disabled":""}>구매</button></div>`}).join("");
+  $("bag").innerHTML=(S.gel?`<div><span class="buff" style="margin:0">젤 효과 대기 중 · 다음 등반 체력 +${S.gel}</span></div>`:"")+SNACKS.map(it=>{const n=S.inv[it.k]||0;
+    const no=it.k==="drink"?S.en>=100:S.gel>0;
+    return `<div class="snack" style="grid-template-columns:auto minmax(0,1fr) auto">${snackIcon(it)}<span>${it.n} <b>×${n}</b><small>${it.d}${!n?" · 상점에서 살 수 있어요":no&&it.k==="drink"?" · 에너지가 가득해요":no?" · 이미 효과 중":""}</small></span><button class="eat" data-snack="eat:${it.k}" ${busy||!n||no?"disabled":""}>먹기</button></div>`}).join("");
+  $("shop").innerHTML=GEAR.map(G=>{const c=gearCost(G.k);return `<button class="tb" data-g="${G.k}" ${S.money<c||busy?"disabled":""}><b>${G.n} Lv.${S.gear[G.k]}</b><span>${G.d} · ${c.toLocaleString("ko-KR")}원</span></button>`}).join("");
+  $("log").innerHTML=S.log.map(l=>`<li></li>`).join("");
+  [...$("log").children].forEach((li,i)=>li.textContent=S.log[i]);
+  save();
+}
+
+let tab="train";
+function setTab(t,scroll){
+  tab=t;try{localStorage.setItem("climber-tab",t)}catch(e){}
+  document.querySelectorAll(".pane").forEach(p=>p.hidden=p.dataset.pane!==t);
+  document.querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(scroll&&innerWidth<860){const top=document.querySelector(".side").getBoundingClientRect().top+scrollY-12;if(scrollY>top)scrollTo({top,behavior:"smooth"})}
+}
+let busy=false;
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.tab){setTab(b.dataset.tab,true);return}
+  if(b.dataset.t){const t=TRAIN[+b.dataset.t];S.en-=t.e;addXp(t.k,6*(1+0.3*S.gear.board));render()}
+  else if(b.id==="rest"){S.day++;S.en=100;if(S.gear.coach){STATS.forEach(t=>addXp(t.k,4*S.gear.coach))}log(`Day ${S.day}. 푹 쉬고 에너지가 가득 찼어요.`);render()}
+  else if(b.dataset.gym){const G=GYMS.find(x=>x.k===b.dataset.gym);
+    if(!S.member[G.k]){if(S.fame<G.fame||S.money<G.fee)return;S.money-=G.fee;S.member[G.k]=1;log(`${G.n} 회원권 등록! (${G.fee}원)`);toast(`${G.n} 오픈`)}
+    S.gym=G.k;S.sel=G.min;for(let g=G.min;g<=G.max;g++)if(unlocked(g))S.sel=g;drawWall();render()}
+  else if(b.dataset.buy){const [slot,k]=b.dataset.buy.split(":");const it=(slot==="shoes"?SHOES:WEAR).find(x=>x.k===k);
+    if(!S.own[k]){if(S.money<it.p)return;S.money-=it.p;S.own[k]=1;log(`${it.n} 구입! (${it.p.toLocaleString("ko-KR")}원)`);toast(`${it.n} 장착`)}
+    S.eq[slot]=k;drawWall();render()}
+  else if(b.dataset.snack){const [a,k]=b.dataset.snack.split(":");const it=SNACKS.find(x=>x.k===k);
+    if(a==="buy"){if(S.money<it.p)return;S.money-=it.p;S.inv[k]=(S.inv[k]||0)+1;toast(`${it.n} 구입`)}
+    else if(S.inv[k]>0){S.inv[k]--;if(k==="drink"){S.en=Math.min(100,S.en+40);log("에너지 드링크를 마셨어요. 에너지 +40")}else{S.gel=30;log("에너지젤을 먹었어요. 다음 등반 체력 +30")}toast(`${it.n} 냠!`)}
+    render()}
+  else if(b.dataset.r){S.sel=+b.dataset.r;drawWall();render()}
+  else if(b.dataset.g){const k=b.dataset.g,c=gearCost(k);if(S.money>=c){S.money-=c;S.gear[k]++;const G=GEAR.find(x=>x.k===k);log(`${G.n} Lv.${S.gear[k]} 구입!`);toast(`${G.n} 업그레이드`);render()}}
+  else if(b.id==="go")climb();
+  else if(b.id==="reset"){if(b.dataset.sure){S=fresh();b.dataset.sure="";b.textContent="처음부터 다시";drawWall();render()}else{b.dataset.sure="1";b.textContent="정말 초기화할까요? 한 번 더 누르세요"}}
+});
+
+function climb(){
+  if(busy||S.en<15)return;
+  busy=true;S.en-=15;
+  const g=S.sel,r=route(g);let st=stamina(),i=0;const mc=moveCost(r),maxSt=st;S.gel=0;
+  S.tries[g]=(S.tries[g]||0)+1;
+  drawWall();render();
+  $("stam").hidden=false;
+  const upd=()=>{$("stTxt").textContent=`${Math.max(0,Math.round(st))} / ${maxSt}`;$("stBar").style.width=Math.max(0,st/maxSt*100)+"%"};
+  upd();$("wState").textContent="출발!";
+  placeClimber(0);
+  const step=()=>{
+    if(i>=r.moves){return done(true,"탑 홀드를 두 손으로 매칭!")}
+    const isCrux=i===crux(r);
+    st-=mc*(isCrux?1.5:1);upd();
+    if(st<=0)return done(false,"펌핑이 와서 손이 풀렸어요");
+    let ok=Math.random()<pMove(r.diff+(isCrux?3:0));
+    let saved=false;
+    if(!ok&&Math.random()<rescue()){ok=true;saved=true}
+    if(!ok)return done(false,isCrux?"크럭스에서 떨어졌어요":`${i+1}번째 무브에서 미끄러졌어요`);
+    i++;placeClimber(i);
+    $("wState").textContent=saved?"멘탈로 버텼다!":isCrux?"크럭스 통과!":`${i} / ${r.moves} 무브`;
+    setTimeout(step,saved||isCrux?650:420);
+  };
+  setTimeout(step,500);
+  function done(win,msg){
+    $("wState").textContent=win?"완등!":"추락";
+    if(!win){placeClimber(0,true);STATS.forEach(t=>addXp(t.k,1+g*0.5));log(`${gym().n} ${r.code} ${r.name}: ${msg}. 경험치를 조금 얻었어요.`);}
+    else{
+      const first=!S.clear[ck(g)];const m=first?reward(g)*3:Math.round(reward(g)/2);
+      S.money+=m;S.clear[ck(g)]=(S.clear[ck(g)]||0)+1;if(first)S.fame+=g+1;
+      STATS.forEach(t=>addXp(t.k,2+g));
+      log(`${gym().n} ${r.code} ${r.name} ${first?"첫 완등":"재완등"}! 재산 +${m}원${first?`, 명성 +${g+1}`:""}`);
+      toast(first?`${r.code} 첫 완등! +${m}원`:`완등 +${m}원`);
+      if(first&&g<gym().max)log(`${ROUTES[g+1][0]} ${ROUTES[g+1][1]} 루트가 열렸어요.`);
+    }
+    setTimeout(()=>{busy=false;$("stam").hidden=true;if(!win)drawWall();render();if(!win)$("wState").textContent="대기 중"},win?1200:900);
+  }
+}
+
+/* passive: energy regen + coach */
+setInterval(()=>{
+  if(document.hidden)return;
+  let ch=false;
+  if(S.en<100){S.en=Math.min(100,S.en+0.5);ch=true}
+  if(S.gear.coach){const t=STATS[Math.floor(Math.random()*4)];addXp(t.k,0.25*S.gear.coach);ch=true}
+  if(ch&&!busy)render();
+},2000);
+
+function start(d){load(d);drawWall();render();let t="train";try{t=localStorage.getItem("climber-tab")||t}catch(e){}setTab(["train","climb","shop","log"].includes(t)?t:"train")}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
