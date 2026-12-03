@@ -39,11 +39,12 @@ git commit -am "Update game" && git push   # GitHub Pages가 1~2분 뒤 반영
 | `session_start` | 페이지 열 때 | `new_player`, `days_since_last_visit`, `session_number`, `referrer_host`, `screen` |
 | `game_start` | 첫 플레이 시작 | |
 | `route_attempt` | 루트 도전 | `route_gym`, `grade`, `attempt_no`, `cleared_before` |
-| `route_clear` | 완등 | `grade`, `first_clear`, `attempts_on_grade`, `reward`, `climb_ms` |
+| `route_clear` | 완등 | `grade`, `first_clear`, `attempts_on_grade`, `reward`, `climb_ms`, `perfect`(크럭스 퍼펙트) |
 | `route_fail` | 추락 | `grade`, `reason`(crux/pump/slip), `fail_move` |
 | `new_best_grade` | 최고 그레이드 갱신 | `grade` |
 | `stat_level_up` | 스탯 레벨업 | `stat`, `level` |
-| `day_rest` | 하루 쉬기 | `trainings_that_day` |
+| `training_start` / `training_complete` | 시간제 훈련 시작/완료 | `duration_s`, `training`, `stat_name`, `xp` |
+| `sleep_start` / `day_rest` | 잠자기 시작 / 다음 날 | `duration_s`, `trainings_that_day` |
 | `gym_join` / `gym_switch` | 암장 회원권 / 이동 | `joined_gym`, `fee` |
 | `purchase` | 장비·도구·간식 구매 | `category`, `item`, `price` |
 | `snack_use`, `equip` | 간식 사용, 장비 교체 | |

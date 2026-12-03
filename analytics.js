@@ -147,6 +147,7 @@
           clear_count: after, attempts_on_grade: num((next.tries || {})[g]),
           reward: num(next.money) - num(p.money),
           climb_ms: pending ? Date.now() - pending.t0 : null,
+          perfect: /퍼펙트/.test(((next.log || []).slice(0, 2)).join(" ")),
         });
         if (first && bestGrade(next) > bestGrade(p)) track("new_best_grade", { grade: GRADES[+g], grade_num: +g, route_gym: gk });
         pending = null;
@@ -164,6 +165,17 @@
         climb_ms: Date.now() - pending.t0,
       });
       pending = null;
+    }
+
+    // timed activities (training / sleep) started
+    const act = next.act, pact = p.act;
+    if (act && (!pact || pact.s !== act.s)) {
+      if (act.type === "train") { trainings++; track("training_start", { training_index: act.i, duration_s: Math.round((act.e - act.s) / 1000) }); }
+      else if (act.type === "sleep") track("sleep_start", { duration_s: Math.round((act.e - act.s) / 1000), energy_before: num(next.en) });
+    }
+    if (newLog && newLog !== oldLog && /완료!.*경험치/.test(newLog)) {
+      const m = newLog.match(/^(.+?) 완료! (\S+) 경험치 \+([\d.]+)/);
+      track("training_complete", m ? { training: m[1], stat_name: m[2], xp: +m[3] } : {});
     }
 
     // stat level ups
@@ -214,10 +226,6 @@
     lastTab = t; tabT0 = Date.now();
   }
   lastTab = get(TAB) || "train";
-  document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("button[data-t]");
-    if (b && !b.disabled) trainings++;
-  }, true);
 
   /* ---------- session end summary ---------- */
   let ended = false;

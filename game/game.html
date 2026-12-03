@@ -69,6 +69,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tb b{display:block;font-size:15px}
 .tb span{font-size:13px;color:var(--mut)}
 .rest{grid-column:1/-1;background:var(--act2);border-color:transparent;text-align:center}
+.tb{position:relative;overflow:hidden}
+.tb .prog{position:absolute;left:0;bottom:0;height:5px;background:var(--act);width:0;transition:width .5s linear}
+.tb.running{border-color:var(--act);cursor:default}
+.regen{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.crux{position:absolute;left:12px;right:12px;bottom:72px;background:rgba(10,20,26,.88);color:#fff;border-radius:14px;padding:12px;text-align:center;z-index:3}
+.crux[hidden]{display:none}
+.crux b{font-size:16px}
+.crux small{display:block;font-size:13px;opacity:.8}
+.crux .track{position:relative;height:24px;border-radius:12px;background:rgba(255,255,255,.15);margin:10px 0;overflow:hidden}
+.crux .zone{position:absolute;top:0;bottom:0;background:#2fb35a}
+.crux .perf{position:absolute;top:0;bottom:0;background:#ffd23f}
+.crux .needle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.crux button{background:var(--act);color:#fff;border:0;border-radius:12px;padding:12px;width:100%;font-size:18px;font-weight:900;min-height:50px}
 .routes{display:grid;gap:6px}
 .rt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
 .rt.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
@@ -130,6 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <section class="wallbox" id="wallbox">
     <svg id="wall" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet" aria-label="볼더링 벽"></svg>
     <div class="overlay"><span class="tag" id="wTitle">V0 워밍업 슬랩</span><span class="tag" id="wState">대기 중</span></div>
+    <div class="crux" id="crux" hidden><b>크럭스! 초록 칸에서 잡으세요</b><small>노란 칸은 퍼펙트 · 보상 +30%</small><div class="track"><i class="zone" id="cz"></i><i class="perf" id="cp"></i><i class="needle" id="cn"></i></div><button id="grab">잡아! <span style="font-weight:500;font-size:14px">(스페이스바)</span></button></div>
     <div class="stam" id="stam" hidden>체력 <b id="stTxt"></b><div class="bar"><i id="stBar"></i></div></div>
   </section>
 
@@ -202,10 +216,10 @@ const STATS=[
   {k:"tech",n:"기술",c:"#0090ff",d:"발 쓰기, 무게중심"},
   {k:"mind",n:"멘탈",c:"#8e4ec6",d:"크럭스에서 버티기"}];
 const TRAIN=[
-  {k:"str",n:"행보드 매달리기",e:20},
-  {k:"end",n:"서킷 트래버스",e:20},
-  {k:"tech",n:"발 정확도 드릴",e:20},
-  {k:"mind",n:"호흡 · 명상",e:10}];
+  {k:"str",n:"행보드 매달리기",e:20,t:8},
+  {k:"end",n:"서킷 트래버스",e:20,t:8},
+  {k:"tech",n:"발 정확도 드릴",e:20,t:8},
+  {k:"mind",n:"호흡 · 명상",e:10,t:5}];
 const ROUTES=[
   ["V0","워밍업 슬랩","#3fb950"],["V1","초크 계단","#f2c40f"],["V2","작은 크림프","#ff8c1a"],
   ["V3","오버행 입문","#e5484d"],["V4","핀치 트래버스","#8e4ec6"],["V5","다이노 한 방","#0090ff"],
@@ -232,6 +246,7 @@ const WEAR=[
 const SNACKS=[
   {k:"drink",n:"에너지 드링크",d:"바로 에너지 +40",p:2500,c:"#0090ff"},
   {k:"gel",n:"에너지젤",d:"다음 등반 체력 +30",p:3000,c:"#ff8c1a"}];
+const REGEN=6000,SLEEP=45000;
 const won=n=>Math.round(n).toLocaleString("ko-KR")+"원";
 const shoe=()=>SHOES.find(x=>x.k===S.eq.shoes)||SHOES[0];
 const wear=()=>WEAR.find(x=>x.k===S.eq.wear)||WEAR[0];
@@ -250,6 +265,7 @@ function load(d){
   const src=(d&&d.st)?d:saved||{};S=Object.assign(fresh(),src);if(src.st&&!src.v)S.v=0;
   for(const k of Object.keys(S.clear))if(!k.includes(":")){S.clear["corner:"+k]=S.clear[k];delete S.clear[k]}
   if(!S.v){S.money=Math.round(S.money*1000);S.v=2}
+  if(S.ts&&!(S.act&&S.act.type==="sleep")){const el=Date.now()-S.ts;if(el>0)S.en=Math.min(100,S.en+el/REGEN)}
   if(S.gear.shoes){for(let i=1;i<=Math.min(4,S.gear.shoes);i++)S.own["s"+i]=1;S.eq.shoes="s"+Math.min(4,S.gear.shoes);delete S.gear.shoes}
   const G=gym();if(S.sel<G.min||S.sel>G.max)S.sel=G.min;
 }
@@ -370,16 +386,20 @@ function render(){
   $("stats").innerHTML=STATS.map(t=>{const s=S.st[t.k];return `<div class="stat"><div class="row"><span>${t.n}</span><b>Lv.${s.l}</b></div><div class="xp"><i style="width:${(s.x/need(s.l)*100).toFixed(1)}%;background:${t.c}"></i></div></div>`}).join("");
   $("power").textContent=power().toFixed(1);
   const mult=1+0.3*S.gear.board;
-  $("train").innerHTML=TRAIN.map((t,i)=>`<button class="tb" data-t="${i}" ${S.en<t.e||busy?"disabled":""}><b>${t.n}</b><span>${STATS.find(s=>s.k===t.k).n} +${Math.round(6*mult)} · 에너지 ${t.e}</span></button>`).join("")
-    +`<button class="tb rest" id="rest" ${busy?"disabled":""}><b>하루 쉬기</b><span>에너지 회복 · 다음 날로</span></button>`;
+  const A=S.act,sleeping=A&&A.type==="sleep";
+  $("train").innerHTML=TRAIN.map((t,i)=>{const run=A&&A.type==="train"&&A.i===i;
+    return `<button class="tb ${run?"running":""}" data-t="${i}" ${!run&&(S.en<t.e||busy||A)?"disabled":""}><b>${t.n}</b><span>${run?`훈련 중… <b id="actTxt" style="display:inline;font-size:13px"></b>`:`${STATS.find(s=>s.k===t.k).n} +${Math.round(6*mult)} · 에너지 ${t.e} · ${t.t}초`}</span>${run?`<i class="prog" id="actBar"></i>`:""}</button>`}).join("")
+    +`<button class="tb rest ${sleeping?"running":""}" id="rest" ${!sleeping&&(busy||A)?"disabled":""}><b>${sleeping?"쿨쿨… 자는 중":"잠자기"}</b><span>${sleeping?`<b id="actTxt" style="display:inline;font-size:13px"></b>`:"45초 푹 자면 에너지 가득 · 다음 날로"}</span>${sleeping?`<i class="prog" id="actBar"></i>`:""}</button>`
+    +`<div class="regen" id="regen"></div>`;
   const GG=gym();
   $("gyms").innerHTML=GYMS.map(G=>{const m=S.member[G.k],can=S.fame>=G.fame&&S.money>=G.fee;
     return `<button class="gym ${G.k===S.gym?"sel":""}" data-gym="${G.k}" ${busy||(!m&&!can)?"disabled":""}><span class="sw" style="background:${G.wall}"></span><span><b>${G.n}</b><span>${G.d}</span><span>V${G.min}–V${G.max} · 보상 ×${G.mult}</span>${m?"":`<span><em>${S.fame>=G.fame?`회원권 ${won(G.fee)}`:`명성 ${G.fame} 필요`}</em>${S.fame>=G.fame?"":` · 회원권 ${won(G.fee)}`}</span>`}</span></button>`}).join("");
   $("gymNote").textContent=GG.note;
   $("routes").innerHTML=ROUTES.map((R,g)=>{if(g<GG.min||g>GG.max)return "";const ok=unlocked(g),c=chance(g),cl=S.clear[ck(g)];
     return `<button class="rt ${g===S.sel?"sel":""}" data-r="${g}" ${ok&&!busy?"":"disabled"}><span class="gr" style="background:${R[2]};${g===9?"color:#14202a;text-shadow:none;":""}">${R[0]}</span><span>${R[1]}<small>${ok?(cl?`완등 ${cl}회 · 보상 ${won(reward(g)/2)}`:`첫 완등 보상 ${won(reward(g)*3)} · 명성 +${g+1}`):`이 암장 ${ROUTES[g-1][0]} 완등 시 열림`}</small></span><span class="pct">${ok?(c===0?"체력 부족":Math.round(c*100)+"%"):""}</span></button>`}).join("");
-  $("go").disabled=busy||S.en<15;
-  $("go").textContent=busy?"등반 중…":S.en<15?"에너지가 부족해요 · 하루 쉬기":"도전하기 · 에너지 15";
+  $("go").disabled=busy||!!A||S.en<15;
+  $("go").textContent=busy?"등반 중…":sleeping?"자는 중이에요":A?"훈련 중이에요":S.en<15?"에너지가 부족해요 · 기다리거나 잠자기":"도전하기 · 에너지 15";
+  tickUI();
   const row=(it,slot,extra)=>{const own=S.own[it.k],on=S.eq[slot]===it.k;
     return `<button class="it ${on?"on":""}" data-buy="${slot}:${it.k}" ${busy||(!own&&S.money<it.p)?"disabled":""}>${icon(slot,it)}<span>${it.n}<small>${it.d} · ${extra(it)}</small></span><span class="pr ${own?"":"buy"}">${on?"장착 중":own?"장착":it.p.toLocaleString("ko-KR")+"원"}</span></button>`};
   $("shoes").innerHTML="<h3>암벽화</h3>"+SHOES.map(it=>row(it,"shoes",i=>i.pow?`등반력 +${i.pow}`:"보너스 없음")).join("");
@@ -406,8 +426,9 @@ let busy=false;
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.tab){setTab(b.dataset.tab,true);return}
-  if(b.dataset.t){const t=TRAIN[+b.dataset.t];S.en-=t.e;addXp(t.k,6*(1+0.3*S.gear.board));render()}
-  else if(b.id==="rest"){S.day++;S.en=100;if(S.gear.coach){STATS.forEach(t=>addXp(t.k,4*S.gear.coach))}log(`Day ${S.day}. 푹 쉬고 에너지가 가득 찼어요.`);render()}
+  if(b.id==="grab"){grab();return}
+  if(b.dataset.t){if(S.act||busy)return;const i=+b.dataset.t,t=TRAIN[i];if(S.en<t.e)return;S.en-=t.e;const now=Date.now();S.act={type:"train",i,s:now,e:now+t.t*1000};render()}
+  else if(b.id==="rest"){if(S.act||busy)return;const now=Date.now();S.act={type:"sleep",s:now,e:now+SLEEP};$("wState").textContent="쿨쿨…";render()}
   else if(b.dataset.gym){const G=GYMS.find(x=>x.k===b.dataset.gym);
     if(!S.member[G.k]){if(S.fame<G.fame||S.money<G.fee)return;S.money-=G.fee;S.member[G.k]=1;log(`${G.n} 회원권 등록! (${won(G.fee)})`);toast(`${G.n} 오픈`)}
     S.gym=G.k;S.sel=G.min;for(let g=G.min;g<=G.max;g++)if(unlocked(g))S.sel=g;drawWall();render()}
@@ -424,10 +445,44 @@ document.addEventListener("click",e=>{
   else if(b.id==="reset"){if(b.dataset.sure){S=fresh();b.dataset.sure="";b.textContent="처음부터 다시";drawWall();render()}else{b.dataset.sure="1";b.textContent="정말 초기화할까요? 한 번 더 누르세요"}}
 });
 
+function finishAct(){
+  const A=S.act;S.act=null;
+  if(A.type==="train"){const t=TRAIN[A.i],x=Math.round(6*(1+0.3*S.gear.board));addXp(t.k,x);const n=STATS.find(q=>q.k===t.k).n;log(`${t.n} 완료! ${n} 경험치 +${x}`);toast(`${t.n} 완료 · ${n} +${x}`)}
+  else{S.day++;S.en=100;if(S.gear.coach){STATS.forEach(t=>addXp(t.k,4*S.gear.coach))}log(`Day ${S.day}. 푹 쉬고 에너지가 가득 찼어요.`);toast("잘 잤다! 에너지 가득");if(!busy)$("wState").textContent="대기 중"}
+  render();
+}
+function tickUI(){
+  $("hEn").textContent=Math.floor(S.en);$("hEnBar").style.width=S.en+"%";
+  const A=S.act,now=Date.now();
+  if(A&&$("actBar")){$("actBar").style.width=Math.min(100,(now-A.s)/(A.e-A.s)*100)+"%";$("actTxt").textContent=`${Math.max(0,Math.ceil((A.e-now)/1000))}초 남음`}
+  const rg=$("regen");if(rg){
+    if(A&&A.type==="sleep")rg.textContent="자는 동안에는 훈련과 등반을 할 수 없어요";
+    else if(S.en>=100)rg.textContent="에너지가 가득 찼어요";
+    else{const sec=Math.ceil((100-S.en)*REGEN/1000);rg.textContent=`에너지는 6초마다 1씩 차요 · 가득 차기까지 ${sec>=60?Math.floor(sec/60)+"분 ":""}${sec%60}초`}}
+}
+/* crux timing mini-game */
+let cruxCb=null,cruxRaf=0;
+function cruxGame(r,cb){
+  const edge=power()-(r.diff+3);
+  const w=Math.max(10,Math.min(45,22+edge*3)),c=w/2+5+Math.random()*(90-w),pw=w/3;
+  $("cz").style.left=(c-w/2)+"%";$("cz").style.width=w+"%";
+  $("cp").style.left=(c-pw/2)+"%";$("cp").style.width=pw+"%";
+  $("crux").hidden=false;
+  const per=Math.max(700,1500-r.g*80),t0=performance.now();let pos=0;
+  cruxCb=res=>{cancelAnimationFrame(cruxRaf);cruxCb=null;$("crux").hidden=true;cb(res)};
+  const anim=t=>{const el=t-t0;pos=(1-Math.cos(el/per*Math.PI))/2*100;$("cn").style.left=pos+"%";
+    if(el>per*4){cruxCb&&cruxCb("miss");return}
+    cruxRaf=requestAnimationFrame(anim)};
+  cruxRaf=requestAnimationFrame(anim);
+  grab.pos=()=>pos;grab.zone=[c,w,pw];
+}
+function grab(){if(!cruxCb)return;const p=grab.pos(),[c,w,pw]=grab.zone,d=Math.abs(p-c);cruxCb(d<=pw/2?"perfect":d<=w/2?"good":"miss")}
+document.addEventListener("keydown",e=>{if(cruxCb&&(e.code==="Space"||e.key===" ")){e.preventDefault();grab()}});
+
 function climb(){
-  if(busy||S.en<15)return;
+  if(busy||S.act||S.en<15)return;
   busy=true;S.en-=15;
-  const g=S.sel,r=route(g);let st=stamina(),i=0;const mc=moveCost(r),maxSt=st;S.gel=0;
+  const g=S.sel,r=route(g);let st=stamina(),i=0,perfect=false;const mc=moveCost(r),maxSt=st;S.gel=0;
   S.tries[g]=(S.tries[g]||0)+1;
   drawWall();render();
   $("stam").hidden=false;
@@ -439,7 +494,15 @@ function climb(){
     const isCrux=i===crux(r);
     st-=mc*(isCrux?1.5:1);upd();
     if(st<=0)return done(false,"펌핑이 와서 손이 풀렸어요");
-    let ok=Math.random()<pMove(r.diff+(isCrux?3:0));
+    if(isCrux){$("wState").textContent="크럭스!";return cruxGame(r,res=>{
+      let ok=res!=="miss",saved=false;
+      if(!ok&&Math.random()<rescue()){ok=true;saved=true}
+      if(!ok)return done(false,"크럭스에서 떨어졌어요");
+      if(res==="perfect")perfect=true;
+      i++;placeClimber(i);
+      $("wState").textContent=saved?"멘탈로 버텼다!":res==="perfect"?"퍼펙트 캐치!":"크럭스 통과!";
+      setTimeout(step,650)})}
+    let ok=Math.random()<pMove(r.diff);
     let saved=false;
     if(!ok&&Math.random()<rescue()){ok=true;saved=true}
     if(!ok)return done(false,isCrux?"크럭스에서 떨어졌어요":`${i+1}번째 무브에서 미끄러졌어요`);
@@ -452,10 +515,10 @@ function climb(){
     $("wState").textContent=win?"완등!":"추락";
     if(!win){placeClimber(0,true);STATS.forEach(t=>addXp(t.k,1+g*0.5));log(`${gym().n} ${r.code} ${r.name}: ${msg}. 경험치를 조금 얻었어요.`);}
     else{
-      const first=!S.clear[ck(g)];const m=first?reward(g)*3:Math.round(reward(g)/2);
+      const first=!S.clear[ck(g)];const m=Math.round((first?reward(g)*3:reward(g)/2)*(perfect?1.3:1));
       S.money+=m;S.clear[ck(g)]=(S.clear[ck(g)]||0)+1;if(first)S.fame+=g+1;
       STATS.forEach(t=>addXp(t.k,2+g));
-      log(`${gym().n} ${r.code} ${r.name} ${first?"첫 완등":"재완등"}! 재산 +${won(m)}${first?`, 명성 +${g+1}`:""}`);
+      log(`${gym().n} ${r.code} ${r.name} ${first?"첫 완등":"재완등"}! 재산 +${won(m)}${first?`, 명성 +${g+1}`:""}${perfect?" (퍼펙트 보너스 +30%)":""}`);
       toast(first?`${r.code} 첫 완등! +${won(m)}`:`완등 +${won(m)}`);
       if(first&&g<gym().max)log(`${ROUTES[g+1][0]} ${ROUTES[g+1][1]} 루트가 열렸어요.`);
     }
@@ -464,13 +527,18 @@ function climb(){
 }
 
 /* passive: energy regen + coach */
+let lastT=Date.now(),sig="";
 setInterval(()=>{
-  if(document.hidden)return;
-  let ch=false;
-  if(S.en<100){S.en=Math.min(100,S.en+0.5);ch=true}
-  if(S.gear.coach){const t=STATS[Math.floor(Math.random()*4)];addXp(t.k,0.25*S.gear.coach);ch=true}
-  if(ch&&!busy)render();
-},2000);
+  if(!S)return;
+  const now=Date.now(),dt=Math.min(now-lastT,60000);lastT=now;
+  const sleeping=S.act&&S.act.type==="sleep";
+  if(!sleeping&&S.en<100)S.en=Math.min(100,S.en+dt/REGEN);
+  if(S.gear.coach){const t=STATS[Math.floor(Math.random()*4)];addXp(t.k,0.125*S.gear.coach*dt/1000)}
+  S.ts=now;
+  if(S.act&&now>=S.act.e){finishAct();return}
+  const ns=[S.en>=10,S.en>=15,S.en>=20,S.en>=100,STATS.map(t=>lv(t.k)).join()].join();
+  if(ns!==sig&&!busy){sig=ns;render()}else{tickUI();save()}
+},500);
 
 function start(d){load(d);drawWall();render();let t="train";try{t=localStorage.getItem("climber-tab")||t}catch(e){}setTab(["train","climb","shop","log"].includes(t)?t:"train")}
 window.claude?.hot?.snapshot?.(()=>S);
