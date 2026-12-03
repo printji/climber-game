@@ -12,7 +12,7 @@
 (() => {
   "use strict";
   const CFG = {
-    key: "", // PostHog 프로젝트 API 키 (phc_로 시작). 비어 있으면 수집하지 않고 디버그 로그만 남겨요.
+    key: "phc_nWQqmDwshf7thk3KSpCusW33XkrQNqG7oUPxQSvbMGTN", // PostHog 프로젝트 API 키 (phc_로 시작). 비어 있으면 수집하지 않고 디버그 로그만 남겨요.
     host: "https://us.i.posthog.com",
     lib: "https://cdn.jsdelivr.net/npm/posthog-js@1.449.2/+esm",
   };
