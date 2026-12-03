@@ -87,7 +87,7 @@
     const lv = st.st || {};
     const best = bestGrade(st);
     return {
-      day: st.day, fame: st.fame, money: st.money, gym: st.gym,
+      day: st.day, fame: st.fame, money: st.money, gym: st.gym, condition: st.cond,
       lv_str: lv.str && lv.str.l, lv_end: lv.end && lv.end.l, lv_tech: lv.tech && lv.tech.l, lv_mind: lv.mind && lv.mind.l,
       best_grade: best >= 0 ? GRADES[best] : "none",
       total_clears: sum(st.clear), total_attempts: sum(st.tries),
@@ -154,29 +154,52 @@
       }
     }
 
-    // fail: a new log line while an attempt is pending and nothing was cleared
-    const newLog = next.log && next.log[0], oldLog = p.log && p.log[0];
-    if (pending && newLog && newLog !== oldLog && /떨어졌|미끄러졌|펌핑|손이 풀/.test(newLog)) {
-      const m = newLog.match(/(\d+)번째 무브/);
-      track("route_fail", {
-        route_gym: pending.gym, grade: GRADES[pending.g], grade_num: pending.g,
-        reason: /크럭스/.test(newLog) ? "crux" : /펌핑|손이 풀/.test(newLog) ? "pump" : "slip",
-        fail_move: m ? +m[1] : null,
-        climb_ms: Date.now() - pending.t0,
-      });
-      pending = null;
+    // new log lines since the last save (oldest first)
+    const oldTop = p.log && p.log[0];
+    let fresh = [];
+    if (next.log && next.log.length) {
+      const idx = oldTop == null ? -1 : next.log.indexOf(oldTop);
+      fresh = (idx < 0 ? (oldTop == null ? next.log : next.log.slice(0, 1)) : next.log.slice(0, idx)).slice().reverse();
+    }
+    const failReason = l => /크럭스/.test(l) ? "crux" : /펌핑|손이 풀/.test(l) ? "pump" : "slip";
+    for (const line of fresh) {
+      let m;
+      // competitions: "<대회> 참가!", "<대회> 문제 N (M번째 시도) 완등!" / ": <fail>.", "<대회> K위!"
+      if ((m = line.match(/^(.+?) 참가! \(참가비/))) { track("comp_enter", { comp: m[1] }); continue; }
+      if ((m = line.match(/^(.+?) 문제 (\d+) \((\d+)번째 시도\)(.*)$/))) {
+        const rest = m[4], ok = /완등!/.test(rest);
+        track("comp_problem", {
+          comp: m[1], problem: +m[2], attempt: +m[3], result: ok ? "top" : /존은 획득/.test(rest) ? "zone" : "fail",
+          perfect: /퍼펙트/.test(rest), reason: ok ? null : failReason(rest),
+        });
+        continue;
+      }
+      if ((m = line.match(/^(.+?) (\d+)위!/))) { track("comp_result", { comp: m[1], rank: +m[2], won: +m[2] === 1 }); continue; }
+      if ((m = line.match(/^이벤트: (.+?)(?: \((.*)\))?$/))) { track("random_event", { event: m[1], effect: m[2] || null }); continue; }
+      if ((m = line.match(/^Day (\d+) 오늘의 컨디션: (\S+)/))) { track("day_condition", { condition: next.cond || m[2], condition_name: m[2] }); continue; }
+      if ((m = line.match(/^(.+?) 완료! (\S+) 경험치 \+([\d.]+)(?: \((\S+) (\d+)점\))?/))) {
+        trainings++;
+        track("training_complete", { training: m[1], stat_name: m[2], xp: +m[3], grade: m[4] || null, score: m[5] ? +m[5] : null });
+        continue;
+      }
+      // route fail (regular gym routes only)
+      if (pending && /떨어졌|미끄러졌|펌핑|손이 풀/.test(line)) {
+        const mv = line.match(/(\d+)번째 무브/);
+        track("route_fail", {
+          route_gym: pending.gym, grade: GRADES[pending.g], grade_num: pending.g,
+          reason: failReason(line), fail_move: mv ? +mv[1] : null, climb_ms: Date.now() - pending.t0,
+        });
+        pending = null;
+      }
     }
 
     // timed activities (training / sleep) started
     const act = next.act, pact = p.act;
     if (act && (!pact || pact.s !== act.s)) {
-      if (act.type === "train") { trainings++; track("training_start", { training_index: act.i, duration_s: Math.round((act.e - act.s) / 1000) }); }
+      if (act.type === "train") { track("training_start", { training_index: act.i, duration_s: Math.round((act.e - act.s) / 1000) }); }
       else if (act.type === "sleep") track("sleep_start", { duration_s: Math.round((act.e - act.s) / 1000), energy_before: num(next.en) });
     }
-    if (newLog && newLog !== oldLog && /완료!.*경험치/.test(newLog)) {
-      const m = newLog.match(/^(.+?) 완료! (\S+) 경험치 \+([\d.]+)/);
-      track("training_complete", m ? { training: m[1], stat_name: m[2], xp: +m[3] } : {});
-    }
+    if (next.legend && !p.legend) track("legend_unlock");
 
     // stat level ups
     for (const k of Object.keys(next.st || {})) {

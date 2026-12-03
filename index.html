@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="game-version" content="20261203-18c849e">
+<meta name="game-version" content="20261203-84e065d">
 <meta name="description" content="훈련하고, 오르고, 더 높은 그레이드로. 클라이밍 성장 웹 게임 클라이머 키우기.">
 <meta property="og:title" content="클라이머 키우기">
 <meta property="og:description" content="훈련하고, 오르고, 더 높은 그레이드로. V0부터 V9까지 내 클라이머를 키워 보세요.">
@@ -54,7 +54,7 @@ h1 small{display:block;font:500 14px/1.4 "Noto Sans KR",sans-serif;color:var(--m
 .pane{display:grid;gap:16px}
 .pane[hidden],.stam[hidden]{display:none}
 :root{--navbg:light-dark(#ffffff,#151e24)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:12px;z-index:5}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:12px;z-index:5}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;border-radius:10px;padding:10px 6px;font-weight:700;font-size:15px;color:var(--mut);min-height:44px}
 .tabs button svg{width:20px;height:20px}
 .tabs button[aria-current=page]{background:var(--navbg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -87,7 +87,52 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tb{position:relative;overflow:hidden}
 .tb .prog{position:absolute;left:0;bottom:0;height:5px;background:var(--act);width:0;transition:width .5s linear}
 .tb.running{border-color:var(--act);cursor:default}
+.rest.running{cursor:pointer}
 .regen{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.mg{position:absolute;left:12px;right:12px;top:56px;bottom:12px;background:rgba(10,20,26,.92);color:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.mg[hidden]{display:none}
+.mgh{display:flex;justify-content:space-between;gap:8px;font-size:16px}
+.mgh span{font-variant-numeric:tabular-nums;color:#ffd23f;font-weight:700}
+.mg small{opacity:.85;font-size:13px}
+.mga{flex:1;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;background:rgba(255,255,255,.06);min-height:170px;cursor:pointer;overflow:hidden}
+.mgbar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
+.mgbar i{display:block;height:100%;background:#ffd23f}
+.hang{position:absolute;left:50%;top:12px;bottom:34px;width:48px;margin-left:-24px;border-radius:24px;background:rgba(255,255,255,.12);overflow:hidden;pointer-events:none}
+.hz{position:absolute;left:0;right:0;height:26%;background:#2fb35a;border-radius:10px}
+.hm{position:absolute;left:5px;right:5px;height:16px;margin-bottom:-8px;border-radius:8px;background:#fff}
+.hm.in{background:#ffd23f}
+.mgl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;margin:0;opacity:.85;pointer-events:none}
+.grid9{position:absolute;inset:8px 8px 30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}
+.grid9 i{place-self:center;width:min(64px,90%);aspect-ratio:1;border-radius:46% 54% 50% 50%;background:rgba(255,255,255,.14);transition:transform .08s}
+.grid9 i.on{background:#ff8c1a;transform:scale(1.12)}
+.grid9 i.hit{background:#2fb35a}
+.ftrack{position:absolute;left:14px;right:14px;top:38%;height:30px;border-radius:15px;background:rgba(255,255,255,.12);pointer-events:none}
+.fz{position:absolute;top:0;bottom:0;background:#2fb35a;border-radius:8px}
+.fp{position:absolute;top:0;bottom:0;background:#ffd23f}
+.fc{position:absolute;top:-9px;bottom:-9px;width:6px;margin-left:-3px;background:#fff;border-radius:3px}
+.fres{position:absolute;left:0;right:0;top:calc(38% + 48px);text-align:center;font-size:22px;letter-spacing:8px;pointer-events:none}
+.breath{position:absolute;left:50%;top:45%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:radial-gradient(circle,#a46ddb,#5b2d8a);display:grid;place-items:center;font-weight:700;font-size:14px;text-align:center;pointer-events:none;line-height:1.3}
+.breath.ok{box-shadow:0 0 0 6px #2fb35a}
+.cp{display:grid;gap:8px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cr b{font-size:16px}
+.cr small{display:block;color:var(--mut);font-size:13px}
+.cr .win{color:var(--act);font-weight:700}
+.cr button,.cbtn{background:var(--act);color:#fff;border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px;min-height:44px;white-space:nowrap}
+.cr button:disabled,.cbtn:disabled{opacity:.4;cursor:not-allowed}
+.cbtn{width:100%;font-size:17px;min-height:52px;margin-top:10px}
+.prob{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prob .gr{width:42px}
+.prob .res{font-weight:700;white-space:nowrap}
+.res.top{color:var(--ok)}.res.zone{color:#e0a800}
+.cnote{font-size:13px;color:var(--mut);margin:0 0 10px}
+.lb{width:100%;border-collapse:collapse;font-size:15px}
+.lb td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.lb td:first-child{width:2.5em;font-weight:700}
+.lb td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb tr.me td{background:var(--act2);font-weight:700}
+.troph{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.troph span{background:#ffd23f;color:#14202a;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700}
 .crux{position:absolute;left:12px;right:12px;bottom:72px;background:rgba(10,20,26,.88);color:#fff;border-radius:14px;padding:12px;text-align:center;z-index:3}
 .crux[hidden]{display:none}
 .crux b{font-size:16px}
@@ -148,6 +193,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h1>클라이머 키우기<small>훈련하고, 오르고, 더 높은 그레이드로.</small></h1>
   <div class="hud">
     <span class="chip">Day<b id="hDay">1</b></span>
+    <span class="chip" id="hCond" title=""></span>
     <span class="chip">재산<b id="hMoney">0</b></span>
     <span class="chip">명성<b id="hFame">0</b></span>
     <span class="chip">에너지<b id="hEn">100</b><span class="ebar"><i id="hEnBar"></i></span></span>
@@ -158,17 +204,19 @@ button{font:inherit;color:inherit;cursor:pointer}
   <section class="wallbox" id="wallbox">
     <svg id="wall" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet" aria-label="볼더링 벽"></svg>
     <div class="overlay"><span class="tag" id="wTitle">V0 워밍업 슬랩</span><span class="tag" id="wState">대기 중</span></div>
+    <div class="mg" id="mg" hidden><div class="mgh"><b id="mgT"></b><span id="mgS"></span></div><small id="mgHint"></small><div class="mga" id="mgA"></div><div class="mgbar"><i id="mgTime"></i></div></div>
     <div class="crux" id="crux" hidden><b>크럭스! 초록 칸에서 잡으세요</b><small>노란 칸은 퍼펙트 · 보상 +30%</small><div class="track"><i class="zone" id="cz"></i><i class="perf" id="cp"></i><i class="needle" id="cn"></i></div><button id="grab">잡아! <span style="font-weight:500;font-size:14px">(스페이스바)</span></button></div>
     <div class="stam" id="stam" hidden>체력 <b id="stTxt"></b><div class="bar"><i id="stBar"></i></div></div>
   </section>
 
   <div class="side">
-    <nav class="tabs" id="tabs" aria-label="게임 메뉴"><button data-tab="train"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10h3v4H3zM18 10h3v4h-3zM6 8h3v8H6zM15 8h3v8h-3zM9 11h6v2H9z"/></svg><span>훈련</span></button><button data-tab="climb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20 9 9l4 6 3-4 5 9z"/><circle cx="17" cy="5" r="2"/></svg><span>등반</span></button><button data-tab="shop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>상점</span></button><button data-tab="log"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 10h8M8 14h8M8 18h5" stroke="var(--navbg)" stroke-width="1.6"/></svg><span>기록</span></button></nav>
+    <nav class="tabs" id="tabs" aria-label="게임 메뉴"><button data-tab="train"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10h3v4H3zM18 10h3v4h-3zM6 8h3v8H6zM15 8h3v8h-3zM9 11h6v2H9z"/></svg><span>훈련</span></button><button data-tab="climb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20 9 9l4 6 3-4 5 9z"/><circle cx="17" cy="5" r="2"/></svg><span>등반</span></button><button data-tab="shop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>상점</span></button><button data-tab="comp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v3h4v3a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 16.9V19h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 14H8a5 5 0 0 1-5-5V6h4zM5 8v1a3 3 0 0 0 2 2.8V8zm14 0h-2v3.8A3 3 0 0 0 19 9z"/></svg><span>대회</span></button><button data-tab="log"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 10h8M8 14h8M8 18h5" stroke="var(--navbg)" stroke-width="1.6"/></svg><span>기록</span></button></nav>
     <div class="pane" data-pane="train">
     <div class="card">
       <h2>내 클라이머</h2>
       <div class="stats" id="stats"></div>
-      <div class="power">등반력 <b id="power">0</b> · 루트 난이도를 넘어서면 성공률이 올라가요</div>
+      <div class="power">등반력 <b id="power">0</b> · 무브 성공률을 올려요</div>
+      <div class="power" style="margin-top:4px">체력 <b id="stamV">0</b> <span id="stamX"></span> · 루트를 오르며 쓰는 힘, 다 떨어지면 펌핑으로 추락</div>
     </div>
 
     <div class="card">
@@ -208,6 +256,9 @@ button{font:inherit;color:inherit;cursor:pointer}
       <h2>훈련 도구 &amp; 코치</h2>
       <div class="shop" id="shop"></div>
     </div>
+    </div>
+    <div class="pane" data-pane="comp">
+    <div class="card" id="compCard"></div>
     </div>
     <div class="pane" data-pane="log">
 
@@ -270,7 +321,38 @@ const GEAR=[
   {k:"board",n:"홈 행보드",d:"훈련 효율 +30%",b:149000},
   {k:"coach",n:"전담 코치",d:"자동 훈련 (초당 경험치)",b:300000}];
 
-const fresh=()=>({v:2,inv:{drink:0,gel:0},gel:0,own:{s0:1,w0:1},eq:{shoes:"s0",wear:"w0"},gym:"corner",member:{corner:1},day:1,en:100,money:0,fame:0,sel:0,
+const CONDS=[
+  {k:"best",n:"컨디션 최상",d:"등반력 +2",pow:2,w:15,c:"#2fb35a"},
+  {k:"good",n:"컨디션 좋음",d:"등반력 +1",pow:1,w:25,c:"#7cc36b"},
+  {k:"norm",n:"컨디션 보통",d:"평소 그대로",pow:0,w:35,c:"#9aa8b3"},
+  {k:"tired",n:"피곤함",d:"등반력 -1",pow:-1,w:15,c:"#ff8c1a"},
+  {k:"skin",n:"손끝 까짐",d:"등반력 -2",pow:-2,w:10,c:"#e5484d"}];
+const pickW=a=>{let r=Math.random()*a.reduce((x,y)=>x+y.w,0);for(const o of a){if((r-=o.w)<0)return o}return a[0]};
+const cond=()=>CONDS.find(c=>c.k===S.cond)||CONDS[2];
+const EVENTS=[
+  {w:14,t:"지나가던 선배가 무브 팁을 알려줬어요",f:()=>{const k=STATS[Math.floor(Math.random()*4)];addXp(k.k,8);return `${k.n} 경험치 +8`}},
+  {w:10,t:"암장 사장님이 음료를 하나 줬어요",f:()=>{S.inv.drink=(S.inv.drink||0)+1;return "에너지 드링크 +1"}},
+  {w:10,t:"사물함에서 잊고 있던 에너지젤을 찾았어요",f:()=>{S.inv.gel=(S.inv.gel||0)+1;return "에너지젤 +1"}},
+  {w:8,t:"등반 영상이 SNS에서 화제가 됐어요",f:()=>{S.fame+=1;return "명성 +1"}},
+  {w:6,t:"작은 브랜드에서 체험단 제의가 왔어요",f:()=>{S.money+=20000;return "재산 +20,000원"}},
+  {w:8,t:"홀드가 돌아가서 손을 살짝 삐끗했어요",f:()=>{S.en=Math.max(0,S.en-10);return "에너지 -10"}},
+  {w:6,t:"암벽화 고무가 찢어져 수선을 맡겼어요",f:()=>{const m=Math.min(S.money,8000);S.money-=m;return `재산 -${won(m)}`}},
+  {w:6,t:"오늘따라 손에 땀이 많이 나요",f:()=>{S.cond="tired";return "컨디션이 피곤함으로"}}];
+function randomEvent(chance){
+  if(Math.random()>chance)return;
+  const e=pickW(EVENTS),r=e.f();
+  setTimeout(()=>{toast(`이벤트! ${e.t}`)},1900);
+  log(`이벤트: ${e.t} (${r})`);
+}
+function newDay(){S.day++;S.cond=pickW(CONDS).k;log(`Day ${S.day} 오늘의 컨디션: ${cond().n} (${cond().d})`)}
+const hotG=()=>{const G=gym(),un=[];for(let g=G.min;g<=G.max;g++)if(unlocked(g))un.push(g);return un.length?un[(S.day*7+GYMS.indexOf(G)*3)%un.length]:-1};
+const COMPS=[
+  {k:"local",n:"동네 암장 리그",d:"첫 대회 · 동네 클라이머들과",fame:0,fee:10000,grades:[0,1,2],skill:1,prize:[60000,30000,15000],fp:[3,2,1],rv:["김도윤","이서연","박지호","최하은","정민준","강수아","윤태오"]},
+  {k:"region",n:"지역 오픈",d:"도 대표를 노리는 실력자들",fame:5,fee:30000,grades:[2,3,4],skill:9,prize:[200000,100000,50000],fp:[6,4,2],rv:["한지민","오세훈","서예린","임도현","신하율","배준서","조은채"]},
+  {k:"nation",n:"전국 선수권",d:"국가대표 선발전",fame:15,fee:50000,grades:[4,5,6],skill:17,prize:[600000,300000,150000],fp:[12,8,4],rv:["류시안","문가온","장태린","홍서진","권유나","남궁현","백다온"]},
+  {k:"asia",n:"아시아컵",d:"아시아 최강자들",fame:30,fee:100000,grades:[5,6,7],skill:23,prize:[1500000,700000,350000],fp:[20,12,6],rv:["Haruto","Mei","Chen Yu","Aiko","Arjun","Lin","Sora"]},
+  {k:"world",n:"월드컵",d:"세계 정상 · 우승하면 전설",fame:50,fee:200000,grades:[7,8,9],skill:30,prize:[5000000,2500000,1200000],fp:[40,25,12],rv:["Adam","Janja","Toby","Natalia","Sorato","Brooke","Jakob"]}];
+const fresh=()=>({v:2,comps:{},inv:{drink:0,gel:0},gel:0,own:{s0:1,w0:1},eq:{shoes:"s0",wear:"w0"},gym:"corner",member:{corner:1},day:1,en:100,money:0,fame:0,sel:0,
   st:{str:{l:1,x:0},end:{l:1,x:0},tech:{l:1,x:0},mind:{l:1,x:0}},
   gear:{shoes:0,chalk:0,board:0,coach:0},clear:{},tries:{},log:["체육관에 처음 왔어요. 행보드부터 시작해 볼까요?"]});
 let S;
@@ -278,6 +360,7 @@ function load(d){
   let saved=null;
   try{saved=JSON.parse(localStorage.getItem("climber-v1")||"null")}catch(e){}
   const src=(d&&d.st)?d:saved||{};S=Object.assign(fresh(),src);if(src.st&&!src.v)S.v=0;
+  if(!S.cond)S.cond=pickW(CONDS).k;
   for(const k of Object.keys(S.clear))if(!k.includes(":")){S.clear["corner:"+k]=S.clear[k];delete S.clear[k]}
   if(!S.v){S.money=Math.round(S.money*1000);S.v=2}
   if(S.ts&&!(S.act&&S.act.type==="sleep")){const el=Date.now()-S.ts;if(el>0)S.en=Math.min(100,S.en+el/REGEN)}
@@ -287,7 +370,7 @@ function load(d){
 function save(){try{localStorage.setItem("climber-v1",JSON.stringify(S))}catch(e){}}
 const need=l=>Math.floor(10*Math.pow(1.32,l-1));
 const lv=k=>S.st[k].l;
-const power=()=>{const w=gym().w;return lv("str")*1.1*w[0]+lv("tech")*0.9*w[1]+lv("mind")*0.3*w[2]+shoe().pow+wear().pow+S.gear.chalk};
+const power=()=>{const w=gym().w;return cond().pow+lv("str")*1.1*w[0]+lv("tech")*0.9*w[1]+lv("mind")*0.3*w[2]+shoe().pow+wear().pow+S.gear.chalk};
 const route=g=>({g,code:ROUTES[g][0],name:ROUTES[g][1],col:ROUTES[g][2],moves:6+g,diff:g*4-3,cost:(4+g*1.2)*gym().cost});
 const moveCost=r=>Math.max(1.5,r.cost-lv("tech")*0.2);
 const stamina=()=>30+lv("end")*7+wear().st+(S.gel||0);
@@ -295,13 +378,15 @@ const pMove=(d)=>1/(1+Math.exp(-(power()-d)/2.5));
 const rescue=()=>Math.min(.5,lv("mind")*.03);
 function chance(g){
   const r=route(g);
-  if(moveCost(r)*r.moves>stamina())return 0;
+  if(stNeed(g)>stamina())return 0;
   let p=1;
   for(let i=0;i<r.moves;i++){const q=pMove(r.diff+(i===crux(r)?3:0));p*=q+(1-q)*rescue()}
   return p;
 }
 const crux=r=>Math.floor(r.moves*0.6);
-const reward=g=>Math.round(15*Math.pow(g+1,1.6)*gym().mult)*1000;
+const stNeed=g=>{const r=route(g);return Math.ceil(moveCost(r)*(r.moves+0.5))};
+const reward=g=>Math.round(8*Math.pow(g+1,1.6)*gym().mult*(g===hotG()?2:1))*1000;
+const repeatPay=g=>Math.round(reward(g)*0.4/100)*100;
 const unlocked=g=>g===gym().min||S.clear[ck(g-1)];
 const gearCost=k=>{const G=GEAR.find(x=>x.k===k);return Math.round(G.b*Math.pow(1.7,S.gear[k])/1000)*1000};
 
@@ -332,7 +417,7 @@ function routeHolds(g){
   return pts;
 }
 function drawWall(){
-  const r=route(S.sel);HOLDS=routeHolds(S.sel);
+  const vg=CURG??S.sel,r=route(vg);HOLDS=routeHolds(vg);
   const G=gym();$("wallbox").style.background=G.out?`linear-gradient(#9fd3ea 0 10%,${G.wall} 10%)`:G.wall;
   let bg=`<defs><pattern id="tn" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="12.5" cy="12.5" r="1.6" fill="rgba(0,0,0,.28)"/></pattern>
   <linearGradient id="ov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3647" stop-opacity=".55"/><stop offset=".45" stop-color="#0b3647" stop-opacity="0"/></linearGradient></defs>
@@ -360,7 +445,7 @@ function drawWall(){
   bg+=climberSvg();
   svg.innerHTML=bg;
   placeClimber(-1);
-  $("wTitle").textContent=`${G.n} · ${r.code} ${r.name}`;
+  $("wTitle").textContent=CURG!=null&&COMP?`${COMP.c.n} · 문제 ${COMP.idx+1} (${r.code})`:`${G.n} · ${r.code} ${r.name}`;
 }
 function climberSvg(){
   const W=wear(),H=shoe();
@@ -396,25 +481,25 @@ function icon(slot,it){
   return `<svg viewBox="0 0 40 32"><path d="M12 3 L6 6 L2 13 L7 15 L9 12 V29 H31 V12 L33 15 L38 13 L34 6 L28 3 Q20 8 12 3Z" fill="${it.c}" stroke="rgba(0,0,0,.25)"/>${it.k==="w4"?`<path d="M9 17 H31" stroke="${it.pa}" stroke-width="3"/>`:""}</svg>`;
 }
 function render(){
-  $("hDay").textContent=S.day;$("hMoney").textContent=S.money.toLocaleString("ko-KR");$("hFame").textContent=S.fame;
+  $("hDay").textContent=S.day;{const c=cond();$("hCond").innerHTML=`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c.c};margin-right:6px"></i>${c.n} <span style="color:var(--mut)">${c.d}</span>`}$("hMoney").textContent=S.money.toLocaleString("ko-KR");$("hFame").textContent=S.fame;
   $("hEn").textContent=Math.floor(S.en);$("hEnBar").style.width=S.en+"%";
   $("stats").innerHTML=STATS.map(t=>{const s=S.st[t.k];return `<div class="stat"><div class="row"><span>${t.n}</span><b>Lv.${s.l}</b></div><div class="xp"><i style="width:${(s.x/need(s.l)*100).toFixed(1)}%;background:${t.c}"></i></div></div>`}).join("");
-  $("power").textContent=power().toFixed(1);
+  $("power").textContent=power().toFixed(1);$("stamV").textContent=stamina();$("stamX").textContent=`(지구력 ${30+lv("end")*7}${wear().st?` + 의류 ${wear().st}`:""}${S.gel?` + 젤 ${S.gel}`:""})`;
   const mult=1+0.3*S.gear.board;
   const A=S.act,sleeping=A&&A.type==="sleep";
   $("train").innerHTML=TRAIN.map((t,i)=>{const run=A&&A.type==="train"&&A.i===i;
-    return `<button class="tb ${run?"running":""}" data-t="${i}" ${!run&&(S.en<t.e||busy||A)?"disabled":""}><b>${t.n}</b><span>${run?`훈련 중… <b id="actTxt" style="display:inline;font-size:13px"></b>`:`${STATS.find(s=>s.k===t.k).n} +${Math.round(6*mult)} · 에너지 ${t.e} · ${t.t}초`}</span>${run?`<i class="prog" id="actBar"></i>`:""}</button>`}).join("")
-    +`<button class="tb rest ${sleeping?"running":""}" id="rest" ${!sleeping&&(busy||A)?"disabled":""}><b>${sleeping?"쿨쿨… 자는 중":"잠자기"}</b><span>${sleeping?`<b id="actTxt" style="display:inline;font-size:13px"></b>`:"45초 푹 자면 에너지 가득 · 다음 날로"}</span>${sleeping?`<i class="prog" id="actBar"></i>`:""}</button>`
+    return `<button class="tb ${run?"running":""}" data-t="${i}" ${!run&&(S.en<t.e||busy||A)?"disabled":""}><b>${t.n}</b><span>${run?`훈련 중… <b id="actTxt" style="display:inline;font-size:13px"></b>`:`${STATS.find(s=>s.k===t.k).n} 최대 +${Math.round(6*mult*1.4)} · 에너지 ${t.e}`}</span>${run?`<i class="prog" id="actBar"></i>`:""}</button>`}).join("")
+    +`<button class="tb rest ${sleeping?"running":""}" id="rest" ${!sleeping&&(busy||A)?"disabled":""}><b>${sleeping?"쿨쿨… 자는 중 · 눌러서 깨우기":"잠자기"}</b><span>${sleeping?`<b id="actTxt" style="display:inline;font-size:13px"></b>`:"45초 푹 자면 에너지 가득 · 다음 날로"}</span>${sleeping?`<i class="prog" id="actBar"></i>`:""}</button>`
     +`<div class="regen" id="regen"></div>`;
   const GG=gym();
   $("gyms").innerHTML=GYMS.map(G=>{const m=S.member[G.k],can=S.fame>=G.fame&&S.money>=G.fee;
     return `<button class="gym ${G.k===S.gym?"sel":""}" data-gym="${G.k}" ${busy||(!m&&!can)?"disabled":""}><span class="sw" style="background:${G.wall}"></span><span><b>${G.n}</b><span>${G.d}</span><span>V${G.min}–V${G.max} · 보상 ×${G.mult}</span>${m?"":`<span><em>${S.fame>=G.fame?`회원권 ${won(G.fee)}`:`명성 ${G.fame} 필요`}</em>${S.fame>=G.fame?"":` · 회원권 ${won(G.fee)}`}</span>`}</span></button>`}).join("");
   $("gymNote").textContent=GG.note;
   $("routes").innerHTML=ROUTES.map((R,g)=>{if(g<GG.min||g>GG.max)return "";const ok=unlocked(g),c=chance(g),cl=S.clear[ck(g)];
-    return `<button class="rt ${g===S.sel?"sel":""}" data-r="${g}" ${ok&&!busy?"":"disabled"}><span class="gr" style="background:${R[2]};${g===9?"color:#14202a;text-shadow:none;":""}">${R[0]}</span><span>${R[1]}<small>${ok?(cl?`완등 ${cl}회 · 보상 ${won(reward(g)/2)}`:`첫 완등 보상 ${won(reward(g)*3)} · 명성 +${g+1}`):`이 암장 ${ROUTES[g-1][0]} 완등 시 열림`}</small></span><span class="pct">${ok?(c===0?"체력 부족":Math.round(c*100)+"%"):""}</span></button>`}).join("");
-  $("go").disabled=busy||!!A||S.en<15;
+    return `<button class="rt ${g===S.sel?"sel":""}" data-r="${g}" ${ok&&!busy?"":"disabled"}><span class="gr" style="background:${R[2]};${g===9?"color:#14202a;text-shadow:none;":""}">${R[0]}</span><span>${R[1]}${ok&&g===hotG()?` <span class="buff" style="margin-left:4px">오늘의 루트 보상 ×2</span>`:""}<small>${ok?`난이도 ${route(g).diff} · 필요 체력 ${stNeed(g)}<br>`:""}${ok?(cl?`완등 ${cl}회 · 보상 ${won(repeatPay(g))}`:`첫 완등 보상 ${won(reward(g))} · 명성 +${g+1}`):`이 암장 ${ROUTES[g-1][0]} 완등 시 열림`}</small></span><span class="pct">${ok?(c===0?`<span style="color:var(--act)">체력 ${stamina()}/${stNeed(g)}</span>`:Math.round(c*100)+"%"):""}</span></button>`}).join("");
+  $("go").disabled=busy||!!A||S.en<15||inComp();
   $("go").textContent=busy?"등반 중…":sleeping?"자는 중이에요":A?"훈련 중이에요":S.en<15?"에너지가 부족해요 · 기다리거나 잠자기":"도전하기 · 에너지 15";
-  tickUI();
+  tickUI();renderComp();
   const row=(it,slot,extra)=>{const own=S.own[it.k],on=S.eq[slot]===it.k;
     return `<button class="it ${on?"on":""}" data-buy="${slot}:${it.k}" ${busy||(!own&&S.money<it.p)?"disabled":""}>${icon(slot,it)}<span>${it.n}<small>${it.d} · ${extra(it)}</small></span><span class="pr ${own?"":"buy"}">${on?"장착 중":own?"장착":it.p.toLocaleString("ko-KR")+"원"}</span></button>`};
   $("shoes").innerHTML="<h3>암벽화</h3>"+SHOES.map(it=>row(it,"shoes",i=>i.pow?`등반력 +${i.pow}`:"보너스 없음")).join("");
@@ -442,8 +527,9 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.tab){setTab(b.dataset.tab,true);return}
   if(b.id==="grab"){grab();return}
-  if(b.dataset.t){if(S.act||busy)return;const i=+b.dataset.t,t=TRAIN[i];if(S.en<t.e)return;S.en-=t.e;const now=Date.now();S.act={type:"train",i,s:now,e:now+t.t*1000};render()}
-  else if(b.id==="rest"){if(S.act||busy)return;const now=Date.now();S.act={type:"sleep",s:now,e:now+SLEEP};$("wState").textContent="쿨쿨…";render()}
+  if(b.dataset.t){if(S.act||busy||inComp())return;const i=+b.dataset.t,t=TRAIN[i];if(S.en<t.e)return;startMini(i)}
+  else if(b.id==="rest"&&S.act&&S.act.type==="sleep"){const A=S.act,f=Math.min(1,(Date.now()-A.s)/(A.e-A.s)),e0=A.en0??S.en;S.act=null;S.en=Math.min(100,e0+(100-e0)*f);log(`일찍 일어났어요. 에너지 ${Math.floor(S.en)}까지 회복 (같은 날)`);toast(`기상! 에너지 ${Math.floor(S.en)}`);$("wState").textContent="대기 중";render()}
+  else if(b.id==="rest"){if(S.act||busy||inComp())return;const now=Date.now();S.act={type:"sleep",s:now,e:now+SLEEP,en0:S.en};$("wState").textContent="쿨쿨…";render()}
   else if(b.dataset.gym){const G=GYMS.find(x=>x.k===b.dataset.gym);
     if(!S.member[G.k]){if(S.fame<G.fame||S.money<G.fee)return;S.money-=G.fee;S.member[G.k]=1;log(`${G.n} 회원권 등록! (${won(G.fee)})`);toast(`${G.n} 오픈`)}
     S.gym=G.k;S.sel=G.min;for(let g=G.min;g<=G.max;g++)if(unlocked(g))S.sel=g;drawWall();render()}
@@ -457,13 +543,16 @@ document.addEventListener("click",e=>{
   else if(b.dataset.r){S.sel=+b.dataset.r;drawWall();render()}
   else if(b.dataset.g){const k=b.dataset.g,c=gearCost(k);if(S.money>=c){S.money-=c;S.gear[k]++;const G=GEAR.find(x=>x.k===k);log(`${G.n} Lv.${S.gear[k]} 구입!`);toast(`${G.n} 업그레이드`);render()}}
   else if(b.id==="go")climb();
+  else if(b.dataset.comp){startComp(b.dataset.comp)}
+  else if(b.id==="cAttempt"){compAttempt()}
+  else if(b.id==="cClose"){COMP=null;render()}
   else if(b.id==="reset"){if(b.dataset.sure){S=fresh();b.dataset.sure="";b.textContent="처음부터 다시";drawWall();render()}else{b.dataset.sure="1";b.textContent="정말 초기화할까요? 한 번 더 누르세요"}}
 });
 
 function finishAct(){
   const A=S.act;S.act=null;
   if(A.type==="train"){const t=TRAIN[A.i],x=Math.round(6*(1+0.3*S.gear.board));addXp(t.k,x);const n=STATS.find(q=>q.k===t.k).n;log(`${t.n} 완료! ${n} 경험치 +${x}`);toast(`${t.n} 완료 · ${n} +${x}`)}
-  else{S.day++;S.en=100;if(S.gear.coach){STATS.forEach(t=>addXp(t.k,4*S.gear.coach))}log(`Day ${S.day}. 푹 쉬고 에너지가 가득 찼어요.`);toast("잘 잤다! 에너지 가득");if(!busy)$("wState").textContent="대기 중"}
+  else{newDay();S.en=100;if(S.gear.coach){STATS.forEach(t=>addXp(t.k,4*S.gear.coach))}log(`Day ${S.day}. 푹 쉬고 에너지가 가득 찼어요.`);toast("잘 잤다! 에너지 가득");if(!busy)$("wState").textContent="대기 중"}
   render();
 }
 function tickUI(){
@@ -475,6 +564,63 @@ function tickUI(){
     else if(S.en>=100)rg.textContent="에너지가 가득 찼어요";
     else{const sec=Math.ceil((100-S.en)*REGEN/1000);rg.textContent=`에너지는 6초마다 1씩 차요 · 가득 차기까지 ${sec>=60?Math.floor(sec/60)+"분 ":""}${sec%60}초`}}
 }
+/* training mini-games */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const GAMES={
+  str:{dur:8,hint:"누르고 있으면 손이 올라가요. 흰 막대를 초록 칸 안에 붙잡아 두세요.",
+    init:A=>{A.innerHTML=`<div class="hang"><i class="hz"></i><i class="hm"></i></div><p class="mgl">화면 누르기 또는 스페이스바 꾹</p>`;return {y:.3,v:0,zc:.5,inT:0,tot:0,hz:A.querySelector(".hz"),hm:A.querySelector(".hm")}},
+    step:(s,dt,el,down)=>{s.v=clamp(s.v+(down?2.4:-2.4)*dt,-.9,.9);s.y+=s.v*dt;if(s.y<0){s.y=0;s.v=0}if(s.y>1){s.y=1;s.v=0}
+      s.zc=.5+.3*Math.sin(el*1.25)+.08*Math.sin(el*3.4);const inz=Math.abs(s.y-s.zc)<.13;s.tot+=dt;if(inz)s.inT+=dt;
+      s.hz.style.bottom=(s.zc-.13)*100+"%";s.hm.style.bottom=s.y*100+"%";s.hm.classList.toggle("in",inz)},
+    score:s=>s.inT/Math.max(s.tot,.01)},
+  end:{dur:8,hint:"주황색으로 빛나는 홀드를 재빨리 터치! 점점 빨라져요.",
+    init:A=>{A.innerHTML=`<div class="grid9">${Array.from({length:9},(_,i)=>`<i data-h="${i}"></i>`).join("")}</div><p class="mgl">빛나는 홀드만 터치</p>`;return {lit:-1,next:.4,life:0,hits:0,spawn:0,wrong:0,els:[...A.querySelectorAll("[data-h]")]}},
+    step:(s,dt,el)=>{if(s.lit>=0){s.life-=dt;if(s.life<=0){s.els[s.lit].classList.remove("on");s.lit=-1;s.next=.12}}
+      else{s.next-=dt;if(s.next<=0){let n;do{n=Math.floor(Math.random()*9)}while(n===s.last);s.lit=s.last=n;s.life=Math.max(.45,1.05-el*.07);s.spawn++;s.els[n].classList.add("on")}}},
+    tap:(s,x,y,tg)=>{const h=tg&&tg.dataset?tg.dataset.h:undefined;if(h===undefined)return;
+      if(+h===s.lit){s.hits++;const e=s.els[s.lit];e.classList.remove("on");e.classList.add("hit");setTimeout(()=>e.classList.remove("hit"),150);s.lit=-1;s.next=.12}else s.wrong++},
+    score:s=>s.spawn?clamp(s.hits/(s.spawn+s.wrong*.5),0,1):0},
+  tech:{dur:12,hint:"발이 초록 칸 위에 올 때 터치해서 디디세요. 5번, 노란 칸은 완벽한 발 디딤.",
+    init:A=>{A.innerHTML=`<div class="ftrack"><i class="fz"></i><i class="fp"></i><i class="fc"></i></div><div class="fres"></div><p class="mgl">화면 터치 또는 스페이스바</p>`;
+      const s={x:0,dir:1,round:0,pts:0,res:[],fz:A.querySelector(".fz"),fp:A.querySelector(".fp"),fc:A.querySelector(".fc"),fr:A.querySelector(".fres")};GAMES.tech.newZone(s);return s},
+    newZone:s=>{s.w=Math.max(.08,.16-s.round*.015);s.c=s.w/2+.04+Math.random()*(.92-s.w);s.speed=.7+s.round*.18;
+      s.fz.style.left=(s.c-s.w/2)*100+"%";s.fz.style.width=s.w*100+"%";s.fp.style.left=(s.c-s.w/6)*100+"%";s.fp.style.width=s.w/3*100+"%";
+      s.fr.textContent=s.res.join(" ")+" ○".repeat(5-s.res.length)},
+    step:(s,dt)=>{s.x+=s.dir*s.speed*dt;if(s.x>1){s.x=1;s.dir=-1}if(s.x<0){s.x=0;s.dir=1}s.fc.style.left=s.x*100+"%"},
+    tap:s=>{if(s.over)return;const d=Math.abs(s.x-s.c);const p=d<=s.w/6?1:d<=s.w/2?.7:0;s.pts+=p;s.res.push(p===1?"★":p?"●":"✕");s.round++;
+      if(s.round>=5){s.fr.textContent=s.res.join(" ");s.over=true}else GAMES.tech.newZone(s)},
+    score:s=>s.pts/5},
+  mind:{dur:8,hint:"원이 커질 때는 누르고(들이쉬기), 작아질 때는 떼세요(내쉬기).",
+    init:A=>{A.innerHTML=`<div class="breath"></div><p class="mgl">화면 누르기 또는 스페이스바 꾹</p>`;return {ok:0,tot:0,b:A.querySelector(".breath")}},
+    step:(s,dt,el,down)=>{const ph=(el%4)/4,inh=ph<.5,sc=.55+.45*(inh?ph*2:2-ph*2);
+      const good=down===inh;s.tot+=dt;if(good)s.ok+=dt;
+      s.b.style.transform=`scale(${sc})`;s.b.innerHTML=inh?"들이쉬기<br>누르기":"내쉬기<br>떼기";s.b.classList.toggle("ok",good)},
+    score:s=>s.ok/Math.max(s.tot,.01)}
+};
+let MG=null;
+function showWall(){const r=$("wallbox").getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$("wallbox").scrollIntoView({behavior:"smooth",block:"start"})}
+function startMini(i){
+  const t=TRAIN[i],G=GAMES[t.k];S.en-=t.e;busy=true;render();
+  showWall();
+  const A=$("mgA");$("mg").hidden=false;$("mgT").textContent=t.n;$("mgHint").textContent=G.hint;
+  const st=G.init(A),t0=performance.now();let last=t0;
+  MG={down:false,G,st};
+  const loop=now=>{const dt=Math.min(.05,(now-last)/1000),el=(now-t0)/1000;last=now;
+    G.step(st,dt,el,MG.down);$("mgS").textContent=`${Math.round(G.score(st)*100)}점`;$("mgTime").style.width=Math.max(0,100-el/G.dur*100)+"%";
+    if(el>=G.dur||st.over){setTimeout(end,st.over?500:0);return}MG.raf=requestAnimationFrame(loop)};
+  MG.raf=requestAnimationFrame(loop);
+  function end(){const sc=clamp(G.score(st),0,1);MG=null;$("mg").hidden=true;busy=false;
+    const x=Math.max(1,Math.round(6*(1+0.3*S.gear.board)*(0.4+sc))),n=STATS.find(q=>q.k===t.k).n;
+    const gr=sc>=.9?"완벽!":sc>=.65?"좋아요":sc>=.35?"그럭저럭":"아쉬워요";
+    addXp(t.k,x);log(`${t.n} 완료! ${n} 경험치 +${x} (${gr} ${Math.round(sc*100)}점)`);toast(`${gr} ${n} +${x}`);randomEvent(.2);render()}
+}
+const mgA=$("mgA");
+mgA.addEventListener("pointerdown",e=>{if(!MG)return;e.preventDefault();MG.down=true;const r=mgA.getBoundingClientRect();MG.G.tap&&MG.G.tap(MG.st,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.target)});
+addEventListener("pointerup",()=>{if(MG)MG.down=false});
+addEventListener("pointercancel",()=>{if(MG)MG.down=false});
+document.addEventListener("keydown",e=>{if(!MG||!(e.code==="Space"||e.key===" "))return;e.preventDefault();if(e.repeat)return;MG.down=true;if(MG.G.tap&&MG.G!==GAMES.end)MG.G.tap(MG.st)});
+document.addEventListener("keyup",e=>{if(MG&&(e.code==="Space"||e.key===" "))MG.down=false});
+
 /* crux timing mini-game */
 let cruxCb=null,cruxRaf=0;
 function cruxGame(r,cb){
@@ -494,11 +640,63 @@ function cruxGame(r,cb){
 function grab(){if(!cruxCb)return;const p=grab.pos(),[c,w,pw]=grab.zone,d=Math.abs(p-c);cruxCb(d<=pw/2?"perfect":d<=w/2?"good":"miss")}
 document.addEventListener("keydown",e=>{if(cruxCb&&(e.code==="Space"||e.key===" ")){e.preventDefault();grab()}});
 
-function climb(){
-  if(busy||S.act||S.en<15)return;
-  busy=true;S.en-=15;
-  const g=S.sel,r=route(g);let st=stamina(),i=0,perfect=false;const mc=moveCost(r),maxSt=st;S.gel=0;
-  S.tries[g]=(S.tries[g]||0)+1;
+/* competitions */
+let COMP=null,CURG=null;
+const inComp=()=>!!(COMP&&!COMP.result);
+const sigm=x=>1/(1+Math.exp(-x));
+const probScore=p=>p.top?25-0.1*(p.topAt-1):p.zone?10:0;
+function startComp(k){
+  const c=COMPS.find(x=>x.k===k);
+  if(busy||S.act||COMP||S.fame<c.fame||S.money<c.fee||S.en<30||S.compDay===S.day)return;
+  S.money-=c.fee;S.en-=30;S.compDay=S.day;
+  COMP={c,idx:0,probs:c.grades.map(g=>({g,att:0,top:false,zone:false,topAt:0}))};
+  log(`${c.n} 참가! (참가비 ${won(c.fee)})`);render();
+}
+function compAttempt(){
+  if(!inComp()||busy)return;
+  const p=COMP.probs[COMP.idx];p.att++;
+  climb({g:p.g,label:`${COMP.c.n} 문제 ${COMP.idx+1} (${p.att}번째 시도)`,cb:(win,reached,moves)=>{
+    if(win){p.top=true;p.topAt=p.att;p.zone=true}else if(reached>=Math.ceil(moves/2))p.zone=true;
+    if(p.top||p.att>=2)COMP.idx++;
+    if(COMP.idx>=COMP.probs.length)finishComp();
+  }});
+}
+function finishComp(){
+  const c=COMP.c,me=COMP.probs.reduce((a,p)=>a+probScore(p),0);
+  const rows=c.rv.map(n=>{const sk=c.skill+Math.random()*8-4;let sc=0;
+    c.grades.forEach(g=>{const d=g*4-3;let top=0;for(let a=1;a<=2&&!top;a++)if(Math.random()<sigm((sk-d-2)/2.5))top=a;
+      sc+=top?25-0.1*(top-1):Math.random()<sigm((sk-d+3)/2.5)?10:0});
+    return {n,sc:Math.round(sc*10)/10}});
+  rows.push({n:"나",sc:Math.round(me*10)/10,me:1});
+  rows.sort((a,b)=>b.sc-a.sc||(b.me?1:0)-(a.me?1:0));
+  const rank=rows.findIndex(r=>r.me)+1,prize=c.prize[rank-1]||0,fm=c.fp[rank-1]||1;
+  S.money+=prize;S.fame+=fm;STATS.forEach(t=>addXp(t.k,3+c.grades[0]));
+  const R=S.comps[c.k]||(S.comps[c.k]={best:99,wins:0});R.best=Math.min(R.best,rank);if(rank===1)R.wins++;
+  COMP.result={rows,rank,prize,fm};
+  log(`${c.n} ${rank}위! ${prize?`상금 +${won(prize)}, `:""}명성 +${fm}`);
+  if(rank===1){toast(`${c.n} 우승!`);if(c.k==="world"&&!S.legend){S.legend=1;log("월드컵 우승! 전설의 클라이머가 되었어요.")}}else toast(`${c.n} ${rank}위`);
+}
+function renderComp(){
+  const el=$("compCard");if(!el)return;
+  const wins=COMPS.filter(c=>S.comps[c.k]&&S.comps[c.k].wins).map(c=>`<span>${c.n} 우승 ×${S.comps[c.k].wins}</span>`).join("");
+  if(COMP&&COMP.result){const Rr=COMP.result;
+    el.innerHTML=`<h2>${COMP.c.n} 결과</h2><p class="cnote">${Rr.rank}위 · ${Rr.prize?`상금 ${won(Rr.prize)} · `:""}명성 +${Rr.fm}</p><div class="scroll"><table class="lb">${Rr.rows.map((r,i)=>`<tr class="${r.me?"me":""}"><td>${i+1}</td><td>${r.me?"나":r.n}</td><td>${r.sc}점</td></tr>`).join("")}</table></div><button class="cbtn" id="cClose">확인</button>`;return}
+  if(COMP){const c=COMP.c,tot=COMP.probs.reduce((a,p)=>a+probScore(p),0),p=COMP.probs[COMP.idx];
+    el.innerHTML=`<h2>${c.n}</h2><p class="cnote">문제마다 2번까지 시도 · 탑 25점(두 번째 시도면 24.9점) · 절반 넘게 오르면 존 10점 · 현재 ${Math.round(tot*10)/10}점</p>`
+      +COMP.probs.map((q,i)=>{const R=ROUTES[q.g];const st=q.top?`<span class="res top">탑 ${probScore(q)}</span>`:q.zone&&(q.att>=2||i<COMP.idx)?`<span class="res zone">존 10</span>`:i<COMP.idx?`<span class="res">0점</span>`:q.zone?`<span class="res zone">존 확보</span>`:`<span class="res">${q.att}/2</span>`;
+        return `<div class="prob"><span class="gr" style="background:${R[2]};${q.g===9?"color:#14202a;text-shadow:none;":""}">${R[0]}</span><span>문제 ${i+1}${i===COMP.idx?" · 지금 도전":""}</span>${st}</div>`}).join("")
+      +`<button class="cbtn" id="cAttempt" ${busy?"disabled":""}>${busy?"등반 중…":`문제 ${COMP.idx+1} 도전 · ${p.att+1}번째 시도`}</button>`;return}
+  el.innerHTML=`<h2>대회</h2>${wins?`<div class="troph">${wins}</div>`:""}<p class="cnote">훈련한 실력을 대회에서 증명하세요. 하루에 한 대회만 나갈 수 있고 에너지 30이 들어요. 월드컵에서 우승하면 전설의 클라이머!${S.compDay===S.day?" <b>오늘은 이미 대회에 나갔어요. 잠자고 내일 다시.</b>":""}</p><div class="cp">`
+    +COMPS.map(c=>{const R=S.comps[c.k],lock=S.fame<c.fame;
+      const why=lock?`명성 ${c.fame} 필요`:S.compDay===S.day?"내일 다시":S.money<c.fee?"참가비 부족":S.en<30?"에너지 30 필요":"";
+      return `<div class="cr"><span><b>${c.n}</b><small>${c.d} · 문제 ${c.grades.map(g=>ROUTES[g][0]).join(", ")}</small><small>참가비 ${won(c.fee)} · 우승 상금 ${won(c.prize[0])} · 명성 +${c.fp[0]}</small>${R?`<small class="win">최고 ${R.best}위${R.wins?` · 우승 ${R.wins}회`:""}</small>`:""}</span><button data-comp="${c.k}" ${why||busy||S.act?"disabled":""}>${why||"참가"}</button></div>`}).join("")+`</div>`;
+}
+function climb(ctx){
+  if(busy||S.act)return;
+  if(!ctx){if(inComp()||S.en<15)return;S.en-=15}
+  busy=true;showWall();
+  const g=ctx?ctx.g:S.sel,r=route(g);CURG=ctx?g:null;let st=stamina(),i=0,perfect=false;const mc=moveCost(r),maxSt=st;S.gel=0;
+  if(!ctx)S.tries[g]=(S.tries[g]||0)+1;
   drawWall();render();
   $("stam").hidden=false;
   const upd=()=>{$("stTxt").textContent=`${Math.max(0,Math.round(st))} / ${maxSt}`;$("stBar").style.width=Math.max(0,st/maxSt*100)+"%"};
@@ -528,13 +726,19 @@ function climb(){
   setTimeout(step,500);
   function done(win,msg){
     $("wState").textContent=win?"완등!":"추락";
+    if(ctx){
+      if(win){log(`${ctx.label} 완등!${perfect?" (퍼펙트)":""}`);toast("탑!")}
+      else{placeClimber(0,true);log(`${ctx.label}: ${msg}.${i>=Math.ceil(r.moves/2)?" 존은 획득!":""}`)}
+      setTimeout(()=>{busy=false;$("stam").hidden=true;CURG=null;ctx.cb(win,i,r.moves);drawWall();render();$("wState").textContent="대기 중"},win?1200:900);
+      return;
+    }
     if(!win){placeClimber(0,true);STATS.forEach(t=>addXp(t.k,1+g*0.5));log(`${gym().n} ${r.code} ${r.name}: ${msg}. 경험치를 조금 얻었어요.`);}
     else{
-      const first=!S.clear[ck(g)];const m=Math.round((first?reward(g)*3:reward(g)/2)*(perfect?1.3:1));
+      const first=!S.clear[ck(g)];const m=Math.round((first?reward(g):repeatPay(g))*(perfect?1.3:1)/100)*100;
       S.money+=m;S.clear[ck(g)]=(S.clear[ck(g)]||0)+1;if(first)S.fame+=g+1;
       STATS.forEach(t=>addXp(t.k,2+g));
       log(`${gym().n} ${r.code} ${r.name} ${first?"첫 완등":"재완등"}! 재산 +${won(m)}${first?`, 명성 +${g+1}`:""}${perfect?" (퍼펙트 보너스 +30%)":""}`);
-      toast(first?`${r.code} 첫 완등! +${won(m)}`:`완등 +${won(m)}`);
+      toast(first?`${r.code} 첫 완등! +${won(m)}`:`완등 +${won(m)}`);randomEvent(.25);
       if(first&&g<gym().max)log(`${ROUTES[g+1][0]} ${ROUTES[g+1][1]} 루트가 열렸어요.`);
     }
     setTimeout(()=>{busy=false;$("stam").hidden=true;if(!win)drawWall();render();if(!win)$("wState").textContent="대기 중"},win?1200:900);
@@ -555,7 +759,7 @@ setInterval(()=>{
   if(ns!==sig&&!busy){sig=ns;render()}else{tickUI();save()}
 },500);
 
-function start(d){load(d);drawWall();render();let t="train";try{t=localStorage.getItem("climber-tab")||t}catch(e){}setTab(["train","climb","shop","log"].includes(t)?t:"train")}
+function start(d){load(d);drawWall();render();let t="train";try{t=localStorage.getItem("climber-tab")||t}catch(e){}setTab(["train","climb","shop","comp","log"].includes(t)?t:"train")}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

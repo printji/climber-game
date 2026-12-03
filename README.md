@@ -43,8 +43,10 @@ git commit -am "Update game" && git push   # GitHub Pages가 1~2분 뒤 반영
 | `route_fail` | 추락 | `grade`, `reason`(crux/pump/slip), `fail_move` |
 | `new_best_grade` | 최고 그레이드 갱신 | `grade` |
 | `stat_level_up` | 스탯 레벨업 | `stat`, `level` |
-| `training_start` / `training_complete` | 시간제 훈련 시작/완료 | `duration_s`, `training`, `stat_name`, `xp` |
+| `training_complete` | 훈련 미니게임 완료 | `training`, `stat_name`, `xp`, `grade`, `score` |
 | `sleep_start` / `day_rest` | 잠자기 시작 / 다음 날 | `duration_s`, `trainings_that_day` |
+| `comp_enter` / `comp_problem` / `comp_result` | 대회 참가, 문제별 결과, 최종 순위 | `comp`, `problem`, `attempt`, `result`(top/zone/fail), `perfect`, `rank` |
+| `random_event`, `day_condition`, `legend_unlock` | 랜덤 이벤트, 오늘의 컨디션, 전설 달성 | `event`, `effect`, `condition` |
 | `gym_join` / `gym_switch` | 암장 회원권 / 이동 | `joined_gym`, `fee` |
 | `purchase` | 장비·도구·간식 구매 | `category`, `item`, `price` |
 | `snack_use`, `equip` | 간식 사용, 장비 교체 | |
