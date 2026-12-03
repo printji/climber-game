@@ -50,6 +50,8 @@
         disable_session_recording: true,  // 화면 녹화 안 함
         person_profiles: "always",        // 익명 ID 기준 재방문(리텐션) 집계
         ip: false,
+        capture_dead_clicks: false,
+        disable_surveys: true,
       });
       posthog.register({ game_version: version });
       ph = posthog;
